@@ -1,19 +1,32 @@
 import { Game } from './components/Game';
-import { useDictionary } from './hooks/useDictionary';
+import { SettingsButton } from './components/SettingsButton';
+import { SettingsScreen } from './components/SettingsScreen';
+import { useApp } from './hooks/useApp';
 
 export const App = () => {
-  const dictionary = useDictionary();
+  const app = useApp();
+  const { dictionary, settings } = app;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center gap-8 px-4 py-10 text-slate-100">
+    <main className="relative mx-auto flex min-h-screen max-w-3xl flex-col items-center gap-8 px-4 py-10 text-slate-100">
+      <SettingsButton disabled={app.playing || app.page === 'settings'} onClick={app.openSettings} />
       <h1 className="text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
-      {dictionary.status === 'loading' && <p className="text-slate-400">Loading dictionary…</p>}
-      {dictionary.status === 'error' && (
+      {app.page === 'settings' && (
+        <SettingsScreen settings={settings} onChange={app.updateSettings} onBack={app.closeSettings} />
+      )}
+      {app.page === 'game' && dictionary.status === 'loading' && <p className="text-slate-400">Loading dictionary…</p>}
+      {app.page === 'game' && dictionary.status === 'error' && (
         <p role="alert" className="text-rose-400">
           Could not load the dictionary. Please reload the page.
         </p>
       )}
-      {dictionary.status === 'ready' && <Game dictionary={dictionary.words} />}
+      {app.page === 'game' && dictionary.status === 'ready' && (
+        <Game
+          dictionary={dictionary.words}
+          durationSeconds={settings.durationMinutes * 60}
+          onPlayingChange={app.onPlayingChange}
+        />
+      )}
     </main>
   );
 };

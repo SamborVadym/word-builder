@@ -84,3 +84,28 @@ describe('App with the big word "traveler"', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/English letters only/i);
   });
 });
+
+describe('App settings', () => {
+  it('switches the theme and the round length, and remembers them for the tab', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('button', { name: 'Start' });
+    expect(screen.getByText(/in 3 minutes/)).toBeInTheDocument();
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('radio', { name: 'Light' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Round length' }), '1');
+    expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(JSON.parse(sessionStorage.getItem('word-builder:settings') as string)).toEqual({
+      theme: 'light',
+      durationMinutes: 1,
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Back to the game' }));
+    expect(screen.getByText(/in 1 minute\./)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    expect(screen.getByRole('timer')).toHaveTextContent('1:00');
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeDisabled();
+  });
+});

@@ -1,12 +1,23 @@
+import { useEffect } from 'react';
 import { useGame } from '../hooks/useGame';
 import { GameScreen } from './GameScreen';
 import { ResultsScreen } from './ResultsScreen';
 import { StartScreen } from './StartScreen';
 
-type Props = { dictionary: ReadonlySet<string> };
+type Props = {
+  dictionary: ReadonlySet<string>;
+  durationSeconds: number;
+  onPlayingChange?: (playing: boolean) => void;
+};
 
-export const Game = ({ dictionary }: Props) => {
-  const game = useGame({ dictionary });
+export const Game = ({ dictionary, durationSeconds, onPlayingChange }: Props) => {
+  const game = useGame({ dictionary, durationSeconds });
+  const playing = game.phase === 'playing';
+
+  useEffect(() => {
+    onPlayingChange?.(playing);
+    return () => onPlayingChange?.(false);
+  }, [playing, onPlayingChange]);
 
   if (game.phase === 'playing') {
     return (
@@ -36,5 +47,5 @@ export const Game = ({ dictionary }: Props) => {
       />
     );
   }
-  return <StartScreen onStart={game.start} />;
+  return <StartScreen minutes={durationSeconds / 60} onStart={game.start} />;
 };

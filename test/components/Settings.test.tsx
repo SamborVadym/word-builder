@@ -1,0 +1,42 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { SettingsButton } from '../../src/components/SettingsButton';
+import { SettingsScreen } from '../../src/components/SettingsScreen';
+
+describe('SettingsButton', () => {
+  it('opens settings', async () => {
+    const onClick = jest.fn();
+    render(<SettingsButton disabled={false} onClick={onClick} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(onClick).toHaveBeenCalled();
+  });
+
+  it('is disabled while a round is running', () => {
+    render(<SettingsButton disabled onClick={jest.fn()} />);
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeDisabled();
+  });
+});
+
+describe('SettingsScreen', () => {
+  const settings = { theme: 'dark', durationMinutes: 3 } as const;
+
+  it('shows the current values', () => {
+    render(<SettingsScreen settings={settings} onChange={jest.fn()} onBack={jest.fn()} />);
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Round length' })).toHaveValue('3');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['1 minute', '3 minutes', '5 minutes']);
+  });
+
+  it('reports a theme and a duration change, and going back', async () => {
+    const onChange = jest.fn();
+    const onBack = jest.fn();
+    const user = userEvent.setup();
+    render(<SettingsScreen settings={settings} onChange={onChange} onBack={onBack} />);
+    await user.click(screen.getByRole('radio', { name: 'Light' }));
+    expect(onChange).toHaveBeenCalledWith({ theme: 'light' });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Round length' }), '5');
+    expect(onChange).toHaveBeenCalledWith({ durationMinutes: 5 });
+    await user.click(screen.getByRole('button', { name: 'Back to the game' }));
+    expect(onBack).toHaveBeenCalled();
+  });
+});
