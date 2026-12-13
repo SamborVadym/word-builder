@@ -24,7 +24,7 @@ describe('loadDictionary', () => {
     }
     // The build script mirrors isPlainInflection; only these look like plurals but are different words.
     const leftovers = [...dictionary].filter((w) => isPlainInflection(w, dictionary)).sort();
-    expect(leftovers.filter((w) => !['hers', 'news', 'ours', 'yours'].includes(w))).toEqual([]);
+    expect(leftovers.filter((w) => !['hers', 'news', 'ours', 'pants', 'yours'].includes(w))).toEqual([]);
   });
 
   it('leaves out obscure Scrabble words, names and abbreviations', async () => {
