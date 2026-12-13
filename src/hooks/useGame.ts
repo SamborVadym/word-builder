@@ -5,7 +5,7 @@ import { gameReducer, initialGameState } from '../utils/game';
 import { sanitizeInput } from '../utils/letters';
 import type { LookupResult } from '../utils/onlineDictionary';
 import { possibleWords, totalWords } from '../utils/possible';
-import { pickRandom, shuffle } from '../utils/random';
+import { pickRandom } from '../utils/random';
 import { validateWord } from '../utils/validation';
 import { useCountdown } from './useCountdown';
 
@@ -31,8 +31,6 @@ export const useGame = ({
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(0);
-  // The order the big word's tiles are shown in (the player can shuffle it; the word itself doesn't change).
-  const [tiles, setTiles] = useState('');
 
   // Computed once per round (the big word only changes at the start).
   const possible = useMemo(() => possibleWords(state.bigWord, dictionary, state.minLength), [state.bigWord, dictionary, state.minLength]);
@@ -45,7 +43,6 @@ export const useGame = ({
     setInput('');
     setShowAll(false);
     const bigWord = pickRandom(bigWords, random);
-    setTiles(bigWord);
     dispatch({ type: 'start', bigWord, minLength });
   };
 
@@ -54,8 +51,6 @@ export const useGame = ({
     setShowAll(false);
     dispatch({ type: 'reset' });
   };
-
-  const shuffleTiles = () => setTiles((current) => shuffle([...current], random).join(''));
 
   const toggleShowAll = () => setShowAll((value) => !value);
 
@@ -98,7 +93,6 @@ export const useGame = ({
   return {
     phase: state.phase,
     bigWord: state.bigWord,
-    tiles,
     minLength: state.minLength,
     words: state.words,
     error: state.error,
@@ -110,7 +104,6 @@ export const useGame = ({
     total: totalWords(possible, state.words),
     showAll,
     toggleShowAll,
-    shuffleTiles,
     start,
     reset,
     handleChange,

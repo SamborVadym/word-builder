@@ -32,7 +32,6 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange }
     return (
       <GameScreen
         bigWord={game.bigWord}
-        tiles={game.tiles}
         minLength={game.minLength}
         words={game.words}
         input={game.input}
@@ -42,7 +41,6 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange }
         total={game.total}
         onChange={game.handleChange}
         onSubmit={game.handleSubmit}
-        onShuffle={game.shuffleTiles}
       />
     );
   }
