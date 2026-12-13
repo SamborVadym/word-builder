@@ -17,13 +17,19 @@ export const Game = ({ dictionary }: Props) => {
         error={game.error}
         remaining={game.remaining}
         checking={game.checking}
+        possibleCount={game.possibleCount}
         onChange={game.handleChange}
         onSubmit={game.handleSubmit}
       />
     );
   }
   if (game.phase === 'finished') {
-    return <ResultsScreen bigWord={game.bigWord} words={game.words} onPlayAgain={game.reset} />;
+    return <ResultsScreen
+        bigWord={game.bigWord}
+        words={game.words}
+        possibleCount={game.possibleCount}
+        onPlayAgain={game.reset}
+      />;
   }
   return <StartScreen onStart={game.start} />;
 };

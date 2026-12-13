@@ -11,13 +11,24 @@ type Props = {
   error: ValidationError | null;
   remaining: number;
   checking: boolean;
+  possibleCount: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (event: FormEvent) => void;
 };
 
 const LOW_TIME_SECONDS = 30;
 
-export const GameScreen = ({ bigWord, words, input, error, remaining, checking, onChange, onSubmit }: Props) => {
+export const GameScreen = ({
+  bigWord,
+  words,
+  input,
+  error,
+  remaining,
+  checking,
+  possibleCount,
+  onChange,
+  onSubmit,
+}: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -28,7 +39,7 @@ export const GameScreen = ({ bigWord, words, input, error, remaining, checking, 
     <section className="flex flex-col items-center gap-6">
       <div className="flex w-full items-center justify-between text-lg">
         <span className="text-slate-300">
-          Words: <strong className="text-emerald-400">{words.length}</strong>
+          Words: <strong className="text-emerald-400">{words.length}</strong> of {possibleCount} possible
         </span>
         <span
           role="timer"

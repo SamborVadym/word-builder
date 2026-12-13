@@ -29,6 +29,7 @@ describe('GameScreen', () => {
     error: null,
     remaining: 20,
     checking: false,
+    possibleCount: 10,
     onChange: jest.fn(),
     onSubmit: jest.fn(),
   };
@@ -44,6 +45,11 @@ describe('GameScreen', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Checking online');
   });
 
+  it('shows found of possible words', () => {
+    render(<GameScreen {...props} />);
+    expect(screen.getByText(/of 10 possible/)).toHaveTextContent('Words: 1 of 10 possible');
+  });
+
   it('shows a normal timer and the error message', () => {
     render(<GameScreen {...props} remaining={120} error="not-a-word" />);
     expect(screen.getByRole('timer')).not.toHaveClass('text-rose-400');
@@ -53,14 +59,14 @@ describe('GameScreen', () => {
 
 describe('ResultsScreen', () => {
   it('shows the count, the longest word and the words', () => {
-    render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} onPlayAgain={jest.fn()} />);
+    render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possibleCount={10} onPlayAgain={jest.fn()} />);
     expect(screen.getByTestId('score')).toHaveTextContent('2');
-    expect(screen.getByText('words found')).toBeInTheDocument();
+    expect(screen.getByText('words found of 10 possible')).toBeInTheDocument();
     expect(screen.getByText('cheat', { selector: 'strong' })).toBeInTheDocument();
   });
 
   it('handles no words', () => {
-    render(<ResultsScreen bigWord="teacher" words={[]} onPlayAgain={jest.fn()} />);
+    render(<ResultsScreen bigWord="teacher" words={[]} possibleCount={10} onPlayAgain={jest.fn()} />);
     expect(screen.getByText(/didn't find any/i)).toBeInTheDocument();
     expect(screen.queryByText(/longest word/i)).not.toBeInTheDocument();
   });

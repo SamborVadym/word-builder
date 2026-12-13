@@ -1,9 +1,10 @@
-import { useCallback, useReducer, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useMemo, useReducer, useState, type ChangeEvent, type FormEvent } from 'react';
 import { BIG_WORDS } from '../data/words';
 import { GAME_DURATION_SECONDS } from '../utils/config';
 import { gameReducer, initialGameState } from '../utils/game';
 import { sanitizeInput } from '../utils/letters';
 import { checkWordOnline, type LookupResult } from '../utils/onlineDictionary';
+import { countPossibleWords } from '../utils/possible';
 import { pickRandom } from '../utils/random';
 import { validateWord } from '../utils/validation';
 import { useCountdown } from './useCountdown';
@@ -28,6 +29,9 @@ export const useGame = ({
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(0);
+
+  // Computed once per round (the big word only changes at the start).
+  const possibleCount = useMemo(() => countPossibleWords(state.bigWord, dictionary), [state.bigWord, dictionary]);
 
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
   const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish);
@@ -83,6 +87,7 @@ export const useGame = ({
     input,
     remaining,
     checking: pending > 0,
+    possibleCount,
     start,
     reset,
     handleChange,
