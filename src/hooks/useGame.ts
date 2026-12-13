@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useReducer, useState, type ChangeEvent, type FormEvent } from 'react';
-import { BIG_WORDS } from '../data/words';
+import { BIG_WORDS, checkWordOnlineIfKnown } from '../data/words';
 import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
 import { gameReducer, initialGameState } from '../utils/game';
 import { sanitizeInput } from '../utils/letters';
-import { checkWordOnline, type LookupResult } from '../utils/onlineDictionary';
+import type { LookupResult } from '../utils/onlineDictionary';
 import { possibleWords, totalWords } from '../utils/possible';
 import { pickRandom, shuffle } from '../utils/random';
 import { validateWord } from '../utils/validation';
@@ -26,7 +26,7 @@ export const useGame = ({
   random = Math.random,
   durationSeconds = GAME_DURATION_SECONDS,
   minLength = MIN_WORD_LENGTH,
-  lookup = checkWordOnline,
+  lookup = checkWordOnlineIfKnown,
 }: Options) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   const [input, setInput] = useState('');

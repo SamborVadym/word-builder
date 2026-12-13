@@ -157,3 +157,17 @@ describe('App extras', () => {
     jest.useRealTimers();
   });
 });
+
+describe('App with the big word "adoption"', () => {
+  it('rejects the acronym "nato" even if the online dictionary knows it', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('adoption') + 0.5) / BIG_WORDS.length);
+    globalThis.fetch = jest.fn(() => Promise.resolve({ status: 200, json: () => Promise.resolve([]) })) as unknown as typeof fetch;
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your word' }), 'nato{Enter}');
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Not in the dictionary'));
+    expect(screen.queryByText('nato')).not.toBeInTheDocument();
+    expect(screen.getByText('Your words will show up here')).toBeInTheDocument();
+  });
+});
