@@ -13,6 +13,8 @@ export type GameState = {
 export type GameAction =
   | { type: 'start'; bigWord: string }
   | { type: 'submit'; word: string; dictionary: ReadonlySet<string> }
+  | { type: 'acceptVerified'; word: string; bigWord: string }
+  | { type: 'reject'; error: ValidationError; bigWord: string }
   | { type: 'badCharacters' }
   | { type: 'clearError' }
   | { type: 'finish' }
@@ -35,6 +37,21 @@ export const gameReducer = (state: GameState, action: GameAction): GameState => 
       if (!result.ok) return { ...state, error: result.error };
       return { ...state, words: [action.word, ...state.words], error: null };
     }
+    case 'acceptVerified': {
+      // The word was confirmed by the online dictionary; every other rule still applies.
+      if (state.phase !== 'playing' || state.bigWord !== action.bigWord) return state;
+      const result = validateWord({
+        word: action.word,
+        bigWord: state.bigWord,
+        found: state.words,
+        dictionary: new Set([action.word]),
+      });
+      if (!result.ok) return { ...state, error: result.error };
+      return { ...state, words: [action.word, ...state.words], error: null };
+    }
+    case 'reject':
+      if (state.phase !== 'playing' || state.bigWord !== action.bigWord) return state;
+      return { ...state, error: action.error };
     case 'badCharacters':
       return state.phase === 'playing' ? { ...state, error: 'non-english' } : state;
     case 'clearError':

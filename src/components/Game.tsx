@@ -16,6 +16,7 @@ export const Game = ({ dictionary }: Props) => {
         input={game.input}
         error={game.error}
         remaining={game.remaining}
+        checking={game.checking}
         onChange={game.handleChange}
         onSubmit={game.handleSubmit}
       />
