@@ -1,4 +1,5 @@
-import { DURATION_OPTIONS, MIN_LENGTH_OPTIONS, type Settings, type Theme } from '../utils/settings';
+import type { Settings, Theme } from '../types/settings';
+import { DURATION_OPTIONS, MIN_LENGTH_OPTIONS } from '../utils/settings';
 
 type Props = {
   settings: Settings;

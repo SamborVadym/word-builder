@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadDictionary } from '../data/words';
-
-export type DictionaryState =
-  | { status: 'loading' }
-  | { status: 'ready'; words: ReadonlySet<string> }
-  | { status: 'error' };
+import type { DictionaryState } from '../types/dictionary';
 
 export const useDictionary = (load: () => Promise<ReadonlySet<string>> = loadDictionary): DictionaryState => {
   const [state, setState] = useState<DictionaryState>({ status: 'loading' });

@@ -1,4 +1,5 @@
-import { errorMessage, validateWord, type ValidationError } from '../../src/utils/validation';
+import type { ValidationError } from '../../src/types/game';
+import { errorMessage, validateWord } from '../../src/utils/validation';
 
 const dictionary = new Set(['tea', 'ear', 'heart', 'earth', 'hat']);
 const base = { bigWord: 'teacher', found: [] as string[], dictionary };

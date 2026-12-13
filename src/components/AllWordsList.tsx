@@ -1,4 +1,4 @@
-import type { ResultWord } from '../utils/possible';
+import type { ResultWord } from '../types/game';
 
 type Props = { words: readonly ResultWord[] };
 

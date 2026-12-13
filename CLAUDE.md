@@ -30,3 +30,4 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - Questions and investigations are read-only. Change code only when a change is requested.
 - Before a non-trivial change, state a short plan. Keep each PR to one topic.
 - Before saying a task is done, run the same checks as `.github/workflows/ci.yml` and report failures as they are.
+- Shared types live in `src/types/` (game, settings, scores, definitions, network, dictionary, letters) and are imported from there; don't declare a shared type inline in a util or hook. Only single-use types (a component's `Props`, a hook's `Options`/`Args`) stay next to their code. Before adding a type, check `src/types/` for one that already fits (for example `FetchDeps` is shared by both online lookups).

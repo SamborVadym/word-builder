@@ -1,4 +1,4 @@
-export type LetterCounts = Readonly<Record<string, number>>;
+import type { LetterCounts } from '../types/letters';
 
 export const countLetters = (word: string): LetterCounts => {
   const counts: Record<string, number> = {};

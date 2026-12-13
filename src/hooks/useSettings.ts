@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { loadSettings, saveSettings, type Settings } from '../utils/settings';
+import type { Settings } from '../types/settings';
+import { loadSettings, saveSettings } from '../utils/settings';
 
 /** Player settings, kept in sessionStorage; the theme is applied to the page as `data-theme`. */
 export const useSettings = () => {

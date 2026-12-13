@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { useDefinitionHint } from '../../src/hooks/useDefinitionHint';
-import type { DefinitionResult } from '../../src/utils/definitions';
+import type { DefinitionResult } from '../../src/types/definitions';
 
 const found: DefinitionResult = { status: 'found', entries: [{ partOfSpeech: 'noun', text: 'A thing.' }] };
 

@@ -1,4 +1,4 @@
-export type Scores = { overall: number; words: Record<string, number> };
+import type { ScoreUpdate, Scores } from '../types/scores';
 
 const KEY = 'word-builder:best-scores';
 const EMPTY: Scores = { overall: 0, words: {} };
@@ -20,8 +20,6 @@ export const readScores = (scope: string, storage: Storage = sessionStorage): Sc
     return EMPTY;
   }
 };
-
-export type ScoreUpdate = { previous: Scores; current: Scores; isNewBest: boolean };
 
 /** Saves a finished round and reports whether it beat the old best for that word. */
 export const recordScore = (

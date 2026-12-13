@@ -1,4 +1,4 @@
-export type DefinitionEntry = { partOfSpeech: string; text: string };
+import type { DefinitionEntry } from '../types/definitions';
 
 const KEY = 'word-builder:definitions';
 

@@ -1,15 +1,8 @@
-import { cacheDefinition, getCachedDefinition, type DefinitionEntry } from './definitionCache';
 import bundled from '../data/big-word-definitions.json';
+import type { DefinitionEntry, DefinitionResult } from '../types/definitions';
+import type { FetchDeps } from '../types/network';
+import { cacheDefinition, getCachedDefinition } from './definitionCache';
 import { DICTIONARY_API, LOOKUP_TIMEOUT_MS } from './onlineDictionary';
-
-export type { DefinitionEntry };
-
-export type DefinitionResult =
-  | { status: 'found'; entries: DefinitionEntry[] }
-  | { status: 'missing' }
-  | { status: 'unavailable' };
-
-type Deps = { fetchFn?: typeof fetch; storage?: Storage; timeoutMs?: number };
 
 const MAX_ENTRIES = 2;
 const BUNDLED = bundled as Record<string, DefinitionEntry[]>;
@@ -40,7 +33,7 @@ const toResult = (entries: DefinitionEntry[] | null): DefinitionResult =>
 /** Cache first, then dictionaryapi.dev. Failures are "unavailable" (not cached), never an exception. */
 export const fetchDefinition = async (
   word: string,
-  { fetchFn = (...args) => fetch(...args), storage, timeoutMs = LOOKUP_TIMEOUT_MS }: Deps = {},
+  { fetchFn = (...args) => fetch(...args), storage, timeoutMs = LOOKUP_TIMEOUT_MS }: FetchDeps = {},
 ): Promise<DefinitionResult> => {
   // Every big word ships with a definition, so the tooltip works offline and never rate-limits.
   const own = Object.hasOwn(BUNDLED, word) ? BUNDLED[word] : undefined;
