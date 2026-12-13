@@ -18,6 +18,7 @@ This file holds only what you can't learn from the code. Don't add a map of the 
 - A word counts if it is at least 3 letters, is not the big word, only uses the big word's letters (each at most as often as it occurs), is not a duplicate, and is in the dictionary. Input is lowercase a-z only.
 - The dictionary is bundled and offline: `src/data/valid-words.json` holds every word of 3+ letters that can be built from any big word, taken from the `word-list` package (includes plurals and past tenses). It is a separate chunk, loaded at startup.
 - `src/data/big-words.json` and `valid-words.json` are generated. To change the big words, edit `scripts/candidates.txt` (or `MIN_SUBWORDS` in `scripts/build-words.mjs`) and run `npm run build:words`. Don't edit the JSON by hand.
+- Online fallback (Vadym approved): a word that passes every letter rule but is missing from the offline list is checked against the free dictionaryapi.dev (no key). Found = accepted; 404 = "Not in the dictionary"; timeout (4s), rate limit or network error = rejected with a short message, never blocking the game. Answers are cached in `sessionStorage`. Only such words are sent, nothing else. Don't send other data to it.
 - The word list is lenient: it accepts obscure Scrabble words, not only everyday ones.
 - Timer: 3 minutes, based on a deadline (`Date.now()`), not on counting ticks, so a throttled tab doesn't drift.
 

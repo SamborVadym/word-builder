@@ -1,9 +1,14 @@
 import { longestWord, sortForResults } from '../utils/game';
 import { WordList } from './WordList';
 
-type Props = { bigWord: string; words: readonly string[]; onPlayAgain: () => void };
+type Props = {
+  bigWord: string;
+  words: readonly string[];
+  possibleCount: number;
+  onPlayAgain: () => void;
+};
 
-export const ResultsScreen = ({ bigWord, words, onPlayAgain }: Props) => {
+export const ResultsScreen = ({ bigWord, words, possibleCount, onPlayAgain }: Props) => {
   const longest = longestWord(words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
@@ -14,7 +19,9 @@ export const ResultsScreen = ({ bigWord, words, onPlayAgain }: Props) => {
       <p className="text-5xl font-bold text-emerald-400" data-testid="score">
         {words.length}
       </p>
-      <p className="text-slate-300">{words.length === 1 ? 'word found' : 'words found'}</p>
+      <p className="text-slate-300">
+        {words.length === 1 ? 'word found' : 'words found'} of {possibleCount} possible
+      </p>
       {longest !== null && (
         <p className="text-slate-400">
           Longest word: <strong className="text-slate-100">{longest}</strong>

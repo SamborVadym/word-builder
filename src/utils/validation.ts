@@ -7,7 +7,8 @@ export type ValidationError =
   | 'bad-letters'
   | 'duplicate'
   | 'not-a-word'
-  | 'non-english';
+  | 'non-english'
+  | 'check-failed';
 
 export type ValidationResult = { ok: true } | { ok: false; error: ValidationError };
 
@@ -40,6 +41,8 @@ export const errorMessage = (error: ValidationError): string => {
       return 'You already found that word';
     case 'not-a-word':
       return 'Not in the dictionary';
+    case 'check-failed':
+      return "Couldn't check this word online, so it wasn't counted";
     case 'non-english':
       return 'English letters only (a-z). Check your keyboard layout';
   }

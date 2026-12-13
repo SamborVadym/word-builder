@@ -38,8 +38,10 @@ describe('App', () => {
     const { canBuild } = await import('../src/utils/letters');
     const dictionary = await loadDictionary();
     const word = [...dictionary].find((w) => w.length === 3 && canBuild(w, bigWord)) as string;
+    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 0 of \d+ possible$/);
     await user.type(input, `${word}{Enter}`);
     expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent(word);
+    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 1 of \d+ possible$/);
 
     await user.type(input, `${word}{Enter}`);
     expect(screen.getByRole('alert')).toHaveTextContent(/already found/i);
@@ -47,7 +49,7 @@ describe('App', () => {
     act(() => jest.advanceTimersByTime(180_000));
     await waitFor(() => expect(screen.getByText("Time's up!")).toBeInTheDocument());
     expect(screen.getByTestId('score')).toHaveTextContent('1');
-    expect(screen.getByText('word found')).toBeInTheDocument();
+    expect(screen.getByText(/^word found of \d+ possible$/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Play again' }));
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
