@@ -1,0 +1,61 @@
+import { useDefinitionHint, type HintState } from '../hooks/useDefinitionHint';
+
+type Props = { word: string };
+
+const Content = ({ state }: { state: HintState }) => {
+  switch (state.status) {
+    case 'found':
+      return (
+        <>
+          {state.entries.map((entry) => (
+            <p key={entry.partOfSpeech + entry.text} className="mb-1 last:mb-0">
+              {entry.partOfSpeech !== '' && <em className="mr-1 text-amber-300">{entry.partOfSpeech}</em>}
+              {entry.text}
+            </p>
+          ))}
+        </>
+      );
+    case 'missing':
+      return <p>No definition found.</p>;
+    case 'unavailable':
+      return <p>Couldn't load the definition. Hover again to retry.</p>;
+    default:
+      return <p>Loading…</p>;
+  }
+};
+
+export const DefinitionHint = ({ word }: Props) => {
+  const hint = useDefinitionHint(word);
+  return (
+    <span className="relative ml-1.5 inline-flex align-middle">
+      <button
+        ref={hint.buttonRef}
+        type="button"
+        aria-label={`Definition of ${word}`}
+        aria-describedby={hint.open ? hint.id : undefined}
+        onMouseEnter={hint.show}
+        onMouseLeave={hint.hide}
+        onFocus={hint.show}
+        onBlur={hint.hide}
+        onClick={hint.show}
+        onKeyDown={hint.handleKeyDown}
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-current/40 text-current opacity-70 hover:bg-white/10 hover:opacity-100 focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-amber-300"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7.5 7.5a2.5 2.5 0 1 1 3.6 2.25c-.7.35-1.1.9-1.1 1.75" />
+          <circle cx="10" cy="14.6" r="0.6" fill="currentColor" />
+        </svg>
+      </button>
+      {hint.open && (
+        <span
+          role="tooltip"
+          id={hint.id}
+          style={{ top: hint.position.top, left: hint.position.left }}
+          className="fixed z-50 w-64 -translate-x-1/2 rounded-lg bg-slate-700 p-3 text-left text-sm font-normal normal-case text-slate-100 shadow-lg ring-1 ring-slate-600"
+        >
+          <Content state={hint.state} />
+        </span>
+      )}
+    </span>
+  );
+};
