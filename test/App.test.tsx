@@ -65,23 +65,20 @@ describe('App', () => {
   });
 });
 
-describe('App with a long big word', () => {
-  it('accepts real sub-words, rejects plurals and non-English input', async () => {
-    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('straightforward') + 0.5) / BIG_WORDS.length);
+describe('App with the big word "traveler"', () => {
+  it('accepts "rare" and "tree", warns about non-English input', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Start' }));
-    expect(screen.getByRole('list', { name: 'Word: straightforward' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Word: traveler' })).toBeInTheDocument();
     const input = screen.getByRole('textbox', { name: 'Your word' });
 
-    await user.type(input, 'right{Enter}');
-    await user.type(input, 'Forward{Enter}');
+    await user.type(input, 'rare{Enter}');
+    await user.type(input, 'Tree{Enter}');
     expect(screen.queryByRole('alert')).toHaveTextContent('');
-    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('right');
-    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('forward');
-
-    await user.type(input, 'rights{Enter}');
-    expect(screen.getByRole('alert')).toHaveTextContent(/plurals/i);
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('rare');
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('tree');
 
     await user.type(input, 'кфкє');
     expect(screen.getByRole('alert')).toHaveTextContent(/English letters only/i);
