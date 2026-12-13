@@ -19,11 +19,12 @@ type ValidateArgs = {
   bigWord: string;
   found: readonly string[];
   dictionary: ReadonlySet<string>;
+  minLength?: number;
 };
 
 /** The one place that decides whether a word counts. Pure, so a multiplayer server can reuse it. */
-export const validateWord = ({ word, bigWord, found, dictionary }: ValidateArgs): ValidationResult => {
-  if (word.length < MIN_WORD_LENGTH) return { ok: false, error: 'too-short' };
+export const validateWord = ({ word, bigWord, found, dictionary, minLength = MIN_WORD_LENGTH }: ValidateArgs): ValidationResult => {
+  if (word.length < minLength) return { ok: false, error: 'too-short' };
   if (word === bigWord) return { ok: false, error: 'is-big-word' };
   if (!canBuild(word, bigWord)) return { ok: false, error: 'bad-letters' };
   if (found.includes(word)) return { ok: false, error: 'duplicate' };
@@ -34,10 +35,10 @@ export const validateWord = ({ word, bigWord, found, dictionary }: ValidateArgs)
   return { ok: true };
 };
 
-export const errorMessage = (error: ValidationError): string => {
+export const errorMessage = (error: ValidationError, minLength = MIN_WORD_LENGTH): string => {
   switch (error) {
     case 'too-short':
-      return `Words need at least ${MIN_WORD_LENGTH} letters`;
+      return `Words need at least ${minLength} letters`;
     case 'is-big-word':
       return "That's the big word itself";
     case 'bad-letters':

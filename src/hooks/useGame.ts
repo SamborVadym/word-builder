@@ -1,12 +1,11 @@
 import { useCallback, useMemo, useReducer, useState, type ChangeEvent, type FormEvent } from 'react';
 import { BIG_WORDS } from '../data/words';
-import { GAME_DURATION_SECONDS } from '../utils/config';
+import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
 import { gameReducer, initialGameState } from '../utils/game';
 import { sanitizeInput } from '../utils/letters';
 import { checkWordOnline, type LookupResult } from '../utils/onlineDictionary';
-import { goalFor } from '../utils/goal';
-import { possibleWords } from '../utils/possible';
-import { pickRandom } from '../utils/random';
+import { possibleWords, totalWords } from '../utils/possible';
+import { pickRandom, shuffle } from '../utils/random';
 import { validateWord } from '../utils/validation';
 import { useCountdown } from './useCountdown';
 
@@ -15,6 +14,7 @@ type Options = {
   bigWords?: readonly string[];
   random?: () => number;
   durationSeconds?: number;
+  minLength?: number;
   /** Fallback for words missing from the offline list. */
   lookup?: (word: string) => Promise<LookupResult>;
 };
@@ -25,14 +25,17 @@ export const useGame = ({
   bigWords = BIG_WORDS,
   random = Math.random,
   durationSeconds = GAME_DURATION_SECONDS,
+  minLength = MIN_WORD_LENGTH,
   lookup = checkWordOnline,
 }: Options) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(0);
+  // The order the big word's tiles are shown in (the player can shuffle it; the word itself doesn't change).
+  const [tiles, setTiles] = useState('');
 
   // Computed once per round (the big word only changes at the start).
-  const possible = useMemo(() => possibleWords(state.bigWord, dictionary), [state.bigWord, dictionary]);
+  const possible = useMemo(() => possibleWords(state.bigWord, dictionary, state.minLength), [state.bigWord, dictionary, state.minLength]);
   const [showAll, setShowAll] = useState(false);
 
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
@@ -41,7 +44,9 @@ export const useGame = ({
   const start = () => {
     setInput('');
     setShowAll(false);
-    dispatch({ type: 'start', bigWord: pickRandom(bigWords, random) });
+    const bigWord = pickRandom(bigWords, random);
+    setTiles(bigWord);
+    dispatch({ type: 'start', bigWord, minLength });
   };
 
   const reset = () => {
@@ -49,6 +54,8 @@ export const useGame = ({
     setShowAll(false);
     dispatch({ type: 'reset' });
   };
+
+  const shuffleTiles = () => setTiles((current) => shuffle([...current], random).join(''));
 
   const toggleShowAll = () => setShowAll((value) => !value);
 
@@ -76,7 +83,10 @@ export const useGame = ({
     if (input === '') return;
     const word = input;
     setInput('');
-    const result = validateWord({ word, bigWord: state.bigWord, found: state.words, dictionary });
+    const result = validateWord({ word, bigWord: state.bigWord, found: state.words,
+      dictionary,
+      minLength: state.minLength,
+    });
     // Only a word that follows every rule but is missing from the offline list goes online; the game never waits for it.
     if (!result.ok && result.error === 'not-a-word') {
       void verifyOnline(word, state.bigWord);
@@ -88,6 +98,8 @@ export const useGame = ({
   return {
     phase: state.phase,
     bigWord: state.bigWord,
+    tiles,
+    minLength: state.minLength,
     words: state.words,
     error: state.error,
     input,
@@ -95,9 +107,10 @@ export const useGame = ({
     checking: pending > 0,
     possible,
     possibleCount: possible.length,
-    goal: goalFor(possible.length),
+    total: totalWords(possible, state.words),
     showAll,
     toggleShowAll,
+    shuffleTiles,
     start,
     reset,
     handleChange,

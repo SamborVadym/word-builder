@@ -1,4 +1,4 @@
-import { pickRandom } from '../../src/utils/random';
+import { pickRandom, shuffle } from '../../src/utils/random';
 
 describe('pickRandom', () => {
   it('picks by the random value', () => {
@@ -13,5 +13,23 @@ describe('pickRandom', () => {
   });
   it('throws on an empty list', () => {
     expect(() => pickRandom([])).toThrow('empty list');
+  });
+});
+
+describe('shuffle', () => {
+  it('returns a permutation and leaves the input alone', () => {
+    const items = ['a', 'b', 'c', 'd'];
+    const result = shuffle(items, () => 0.3);
+    expect([...result].sort()).toEqual(items);
+    expect(items).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('is deterministic for a given random source', () => {
+    expect(shuffle(['a', 'b', 'c'], () => 0)).toEqual(['b', 'c', 'a']);
+  });
+
+  it('copes with an empty list and an extreme random value', () => {
+    expect(shuffle([])).toEqual([]);
+    expect(shuffle(['a', 'b'], () => 0.9999999).sort()).toEqual(['a', 'b']);
   });
 });

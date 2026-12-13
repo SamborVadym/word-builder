@@ -1,3 +1,4 @@
+import { MIN_WORD_LENGTH } from './config';
 import { validateWord, type ValidationError } from './validation';
 
 export type Phase = 'idle' | 'playing' | 'finished';
@@ -5,13 +6,15 @@ export type Phase = 'idle' | 'playing' | 'finished';
 export type GameState = {
   phase: Phase;
   bigWord: string;
+  /** Shortest word that counts this round (a setting). */
+  minLength: number;
   /** Accepted words, newest first. */
   words: string[];
   error: ValidationError | null;
 };
 
 export type GameAction =
-  | { type: 'start'; bigWord: string }
+  | { type: 'start'; bigWord: string; minLength?: number }
   | { type: 'submit'; word: string; dictionary: ReadonlySet<string> }
   | { type: 'acceptVerified'; word: string; bigWord: string }
   | { type: 'reject'; error: ValidationError; bigWord: string }
@@ -20,12 +23,18 @@ export type GameAction =
   | { type: 'finish' }
   | { type: 'reset' };
 
-export const initialGameState: GameState = { phase: 'idle', bigWord: '', words: [], error: null };
+export const initialGameState: GameState = { phase: 'idle', bigWord: '', minLength: MIN_WORD_LENGTH, words: [], error: null };
 
 export const gameReducer = (state: GameState, action: GameAction): GameState => {
   switch (action.type) {
     case 'start':
-      return { phase: 'playing', bigWord: action.bigWord, words: [], error: null };
+      return {
+        phase: 'playing',
+        bigWord: action.bigWord,
+        minLength: action.minLength ?? MIN_WORD_LENGTH,
+        words: [],
+        error: null,
+      };
     case 'submit': {
       if (state.phase !== 'playing') return state;
       const result = validateWord({
@@ -33,6 +42,7 @@ export const gameReducer = (state: GameState, action: GameAction): GameState => 
         bigWord: state.bigWord,
         found: state.words,
         dictionary: action.dictionary,
+        minLength: state.minLength,
       });
       if (!result.ok) return { ...state, error: result.error };
       return { ...state, words: [action.word, ...state.words], error: null };
@@ -45,6 +55,7 @@ export const gameReducer = (state: GameState, action: GameAction): GameState => 
         bigWord: state.bigWord,
         found: state.words,
         dictionary: new Set([action.word]),
+        minLength: state.minLength,
       });
       if (!result.ok) return { ...state, error: result.error };
       return { ...state, words: [action.word, ...state.words], error: null };

@@ -5,12 +5,20 @@ import { canBuild } from './letters';
 const byLengthThenAlphabet = (a: string, b: string): number => b.length - a.length || a.localeCompare(b);
 
 /** Every dictionary word the player can score with this big word (same rules as validateWord). */
-export const possibleWords = (bigWord: string, dictionary: ReadonlySet<string>): string[] => {
+export const possibleWords = (
+  bigWord: string,
+  dictionary: ReadonlySet<string>,
+  minLength = MIN_WORD_LENGTH,
+): string[] => {
   if (bigWord === '') return [];
   return [...dictionary]
-    .filter((word) => word.length >= MIN_WORD_LENGTH && word !== bigWord && canBuild(word, bigWord))
+    .filter((word) => word.length >= minLength && word !== bigWord && canBuild(word, bigWord))
     .sort(byLengthThenAlphabet);
 };
+
+/** How many words there are to find: the list's words plus any extra word the player had confirmed online. */
+export const totalWords = (possible: readonly string[], found: readonly string[]): number =>
+  new Set([...possible, ...found]).size;
 
 export type ResultWord = { word: string; found: boolean };
 

@@ -18,13 +18,21 @@ describe('SettingsButton', () => {
 });
 
 describe('SettingsScreen', () => {
-  const settings = { theme: 'dark', durationMinutes: 3 } as const;
+  const settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3 } as const;
 
   it('shows the current values', () => {
     render(<SettingsScreen settings={settings} onChange={jest.fn()} onBack={jest.fn()} />);
     expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
     expect(screen.getByRole('combobox', { name: 'Round length' })).toHaveValue('3');
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['1 minute', '3 minutes', '5 minutes']);
+    expect(screen.getByRole('combobox', { name: 'Minimum word length' })).toHaveValue('3');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      '1 minute',
+      '3 minutes',
+      '5 minutes',
+      '3 letters',
+      '4 letters',
+      '5 letters',
+    ]);
   });
 
   it('reports a theme and a duration change, and going back', async () => {
@@ -36,6 +44,8 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenCalledWith({ theme: 'light' });
     await user.selectOptions(screen.getByRole('combobox', { name: 'Round length' }), '5');
     expect(onChange).toHaveBeenCalledWith({ durationMinutes: 5 });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Minimum word length' }), '4');
+    expect(onChange).toHaveBeenCalledWith({ minWordLength: 4 });
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
     expect(onBack).toHaveBeenCalled();
   });

@@ -1,4 +1,4 @@
-import { DURATION_OPTIONS, type Settings, type Theme } from '../utils/settings';
+import { DURATION_OPTIONS, MIN_LENGTH_OPTIONS, type Settings, type Theme } from '../utils/settings';
 
 type Props = {
   settings: Settings;
@@ -47,6 +47,21 @@ export const SettingsScreen = ({ settings, onChange, onBack }: Props) => (
         {DURATION_OPTIONS.map((minutes) => (
           <option key={minutes} value={minutes}>
             {minutes} {minutes === 1 ? 'minute' : 'minutes'}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <label className="flex flex-col gap-2 text-slate-300">
+      Minimum word length
+      <select
+        value={settings.minWordLength}
+        onChange={(event) => onChange({ minWordLength: Number(event.target.value) })}
+        className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+      >
+        {MIN_LENGTH_OPTIONS.map((length) => (
+          <option key={length} value={length}>
+            {length} letters
           </option>
         ))}
       </select>

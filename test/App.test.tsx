@@ -38,10 +38,10 @@ describe('App', () => {
     const { canBuild } = await import('../src/utils/letters');
     const dictionary = await loadDictionary();
     const word = [...dictionary].find((w) => w.length === 3 && canBuild(w, bigWord)) as string;
-    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 0 · Goal: \d+$/);
+    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 0 of \d+ possible$/);
     await user.type(input, `${word}{Enter}`);
     expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent(word);
-    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 1 · Goal: \d+$/);
+    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 1 of \d+ possible$/);
 
     await user.type(input, `${word}{Enter}`);
     expect(screen.getByRole('alert')).toHaveTextContent(/already found/i);
@@ -49,7 +49,9 @@ describe('App', () => {
     act(() => jest.advanceTimersByTime(180_000));
     await waitFor(() => expect(screen.getByText("Time's up!")).toBeInTheDocument());
     expect(screen.getByTestId('score')).toHaveTextContent('1');
-    expect(screen.getByText(/^Goal: \d+ · \d+ possible in total$/)).toBeInTheDocument();
+    expect(screen.getByTestId('best')).toHaveTextContent('New best for this word! Best for this word: 1 · Best overall: 1');
+    expect(screen.getByTestId('encouragement')).toHaveTextContent(/^New personal best! /);
+    expect(screen.getByText(/^word found of \d+ possible$/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Show all words' }));
     const all = screen.getByRole('list', { name: 'All possible words' });
@@ -100,6 +102,7 @@ describe('App settings', () => {
     expect(JSON.parse(sessionStorage.getItem('word-builder:settings') as string)).toEqual({
       theme: 'light',
       durationMinutes: 1,
+      minWordLength: 3,
     });
 
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
@@ -107,5 +110,50 @@ describe('App settings', () => {
     await user.click(screen.getByRole('button', { name: 'Start' }));
     expect(screen.getByRole('timer')).toHaveTextContent('1:00');
     expect(screen.getByRole('button', { name: 'Settings' })).toBeDisabled();
+  });
+});
+
+describe('App extras', () => {
+  it('applies the minimum word length setting', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('button', { name: 'Start' });
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Minimum word length' }), '4');
+    await user.click(screen.getByRole('button', { name: 'Back to the game' }));
+    expect(screen.getByText(/at least 4 letters/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your word' }), 'ear{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent('Words need at least 4 letters');
+  });
+
+  it('shuffles the tiles without changing the word', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    const letters = () =>
+      within(screen.getByRole('list', { name: 'Word: traveler' }))
+        .getAllByRole('listitem')
+        .map((tile) => tile.textContent)
+        .join('');
+    expect(letters()).toBe('traveler');
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    await user.click(screen.getByRole('button', { name: 'Shuffle letters' }));
+    expect(letters()).not.toBe('traveler');
+    expect([...letters()].sort().join('')).toBe([...'traveler'].sort().join(''));
+  });
+
+  it('shows the best score for the word after a round', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    jest.useFakeTimers({ doNotFake: ['setTimeout', 'queueMicrotask', 'nextTick'] });
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    act(() => jest.advanceTimersByTime(180_000));
+    await waitFor(() => expect(screen.getByText("Time's up!")).toBeInTheDocument());
+    expect(screen.getByTestId('best')).toHaveTextContent('Best for this word: 0 · Best overall: 0');
+    jest.useRealTimers();
   });
 });
