@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { errorMessage, type ValidationError } from '../utils/validation';
 import { formatTime } from '../utils/time';
+import { DefinitionHint } from './DefinitionHint';
 import { LetterTiles } from './LetterTiles';
 import { WordList } from './WordList';
 
@@ -54,7 +55,10 @@ export const GameScreen = ({
         </span>
       </div>
 
-      <LetterTiles bigWord={bigWord} input={input} />
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <LetterTiles bigWord={bigWord} input={input} />
+        <DefinitionHint word={bigWord} large />
+      </div>
 
       <form onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-2">
         <div className="flex gap-2">

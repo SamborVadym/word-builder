@@ -2,6 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AllWordsList } from '../../src/components/AllWordsList';
 import { DefinitionHint } from '../../src/components/DefinitionHint';
+import { GameScreen } from '../../src/components/GameScreen';
+import { ResultsScreen } from '../../src/components/ResultsScreen';
 import { WordList } from '../../src/components/WordList';
 
 const answer = [
@@ -106,15 +108,28 @@ describe('DefinitionHint', () => {
   });
 });
 
-describe('definition hints in the word lists', () => {
-  it('puts a hint button next to every found word', () => {
-    render(<WordList words={['tea', 'ear']} />);
-    expect(screen.getByRole('button', { name: 'Definition of tea' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Definition of ear' })).toBeInTheDocument();
+describe('where the definition hint appears', () => {
+  it('is on the big word while playing and on the results screen', () => {
+    const props = { bigWord: 'teacher', words: ['tea'], input: '', error: null, remaining: 100, goal: 10, checking: false, onChange: jest.fn(), onSubmit: jest.fn() };
+    const { unmount } = render(<GameScreen {...props} />);
+    expect(screen.getByRole('button', { name: 'Definition of teacher' })).toBeInTheDocument();
+    unmount();
+    render(
+      <ResultsScreen bigWord="teacher" words={['tea']} possible={['tea']} goal={10} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
+    );
+    expect(screen.getByRole('button', { name: 'Definition of teacher' })).toBeInTheDocument();
   });
 
-  it('puts a hint button next to every word of the full list', () => {
+  it('is not next to the words the player found or the words of the full list', () => {
+    const { unmount } = render(<WordList words={['tea', 'ear']} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    unmount();
     render(<AllWordsList words={[{ word: 'tea', found: true }, { word: 'ear', found: false }]} />);
-    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('can be drawn larger for the big word', () => {
+    render(<DefinitionHint word="teacher" large />);
+    expect(screen.getByRole('button', { name: 'Definition of teacher' })).toHaveClass('h-7', 'w-7');
   });
 });

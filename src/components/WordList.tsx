@@ -1,5 +1,3 @@
-import { DefinitionHint } from './DefinitionHint';
-
 type Props = { words: readonly string[]; emptyText?: string };
 
 export const WordList = ({ words, emptyText = 'No words yet' }: Props) => {
@@ -11,7 +9,6 @@ export const WordList = ({ words, emptyText = 'No words yet' }: Props) => {
       {words.map((word) => (
         <li key={word} className="rounded-full bg-emerald-400/15 px-3 py-1 text-emerald-400">
           {word}
-          <DefinitionHint word={word} />
         </li>
       ))}
     </ul>
