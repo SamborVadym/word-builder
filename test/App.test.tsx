@@ -128,23 +128,6 @@ describe('App extras', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Words need at least 4 letters');
   });
 
-  it('shuffles the tiles without changing the word', async () => {
-    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(await screen.findByRole('button', { name: 'Start' }));
-    const letters = () =>
-      within(screen.getByRole('list', { name: 'Word: traveler' }))
-        .getAllByRole('listitem')
-        .map((tile) => tile.textContent)
-        .join('');
-    expect(letters()).toBe('traveler');
-    jest.spyOn(Math, 'random').mockReturnValue(0);
-    await user.click(screen.getByRole('button', { name: 'Shuffle letters' }));
-    expect(letters()).not.toBe('traveler');
-    expect([...letters()].sort().join('')).toBe([...'traveler'].sort().join(''));
-  });
-
   it('shows the best score for the word after a round', async () => {
     jest.spyOn(Math, 'random').mockReturnValue(0);
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });

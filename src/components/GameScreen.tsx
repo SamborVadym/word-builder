@@ -7,7 +7,6 @@ import { WordList } from './WordList';
 
 type Props = {
   bigWord: string;
-  tiles: string;
   minLength: number;
   words: readonly string[];
   input: string;
@@ -17,14 +16,12 @@ type Props = {
   total: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (event: FormEvent) => void;
-  onShuffle: () => void;
 };
 
 const LOW_TIME_SECONDS = 30;
 
 export const GameScreen = ({
   bigWord,
-  tiles,
   minLength,
   words,
   input,
@@ -34,7 +31,6 @@ export const GameScreen = ({
   total,
   onChange,
   onSubmit,
-  onShuffle,
 }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -59,19 +55,8 @@ export const GameScreen = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <LetterTiles bigWord={bigWord} letters={tiles} input={input} />
+        <LetterTiles bigWord={bigWord} input={input} />
         <DefinitionHint word={bigWord} large />
-        <button
-          type="button"
-          aria-label="Shuffle letters"
-          title="Shuffle letters"
-          onClick={onShuffle}
-          className="rounded-full p-1.5 text-slate-400 hover:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-          </svg>
-        </button>
       </div>
 
       <form onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-2">
