@@ -123,6 +123,6 @@ describe('useGame', () => {
     const { result } = renderHook(() => useGame({ dictionary }));
     expect(result.current.remaining).toBe(180);
     act(() => result.current.start());
-    expect(result.current.bigWord).toMatch(/^[a-z]{7,9}$/);
+    expect(result.current.bigWord).toMatch(/^[a-z]{15,}$/);
   });
 });

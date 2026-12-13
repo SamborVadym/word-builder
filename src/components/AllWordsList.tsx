@@ -3,7 +3,7 @@ import type { ResultWord } from '../utils/possible';
 type Props = { words: readonly ResultWord[] };
 
 export const AllWordsList = ({ words }: Props) => (
-  <ul aria-label="All possible words" className="flex flex-wrap justify-center gap-2">
+  <ul aria-label="All possible words" className="flex max-h-72 w-full flex-wrap justify-center gap-2 overflow-y-auto rounded-lg border border-slate-800 p-3">
     {words.map(({ word, found }) => (
       <li
         key={word}

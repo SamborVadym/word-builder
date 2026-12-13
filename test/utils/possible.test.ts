@@ -15,9 +15,9 @@ describe('possibleWords', () => {
   });
 
   it('gives a sensible list with the real dictionary', async () => {
-    const words = possibleWords('traveler', await loadDictionary());
+    const words = possibleWords('misunderstanding', await loadDictionary());
     expect(words.length).toBeGreaterThanOrEqual(25);
-    expect(words).toContain('rare');
+    expect(words).toContain('stand');
   });
 });
 

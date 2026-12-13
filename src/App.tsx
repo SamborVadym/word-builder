@@ -5,7 +5,7 @@ export const App = () => {
   const dictionary = useDictionary();
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center gap-8 px-4 py-10 text-slate-100">
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center gap-8 px-4 py-10 text-slate-100">
       <h1 className="text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
       {dictionary.status === 'loading' && <p className="text-slate-400">Loading dictionary…</p>}
       {dictionary.status === 'error' && (

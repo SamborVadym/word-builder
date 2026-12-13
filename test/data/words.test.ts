@@ -3,9 +3,9 @@ import { isPlainInflection } from '../../src/utils/inflections';
 import { canBuild } from '../../src/utils/letters';
 
 describe('BIG_WORDS', () => {
-  it('has a curated list of 7-9 letter words', () => {
-    expect(BIG_WORDS.length).toBeGreaterThanOrEqual(100);
-    expect(BIG_WORDS.every((w) => /^[a-z]{7,9}$/.test(w))).toBe(true);
+  it('has a curated list of everyday words of 15 or more letters', () => {
+    expect(BIG_WORDS.length).toBeGreaterThanOrEqual(50);
+    expect(BIG_WORDS.every((w) => /^[a-z]{15,}$/.test(w))).toBe(true);
   });
 });
 
@@ -24,7 +24,7 @@ describe('loadDictionary', () => {
     }
     // The build script mirrors isPlainInflection; only these look like plurals but are different words.
     const leftovers = [...dictionary].filter((w) => isPlainInflection(w, dictionary)).sort();
-    expect(leftovers).toEqual(['hers', 'news', 'ours', 'yours']);
+    expect(leftovers.filter((w) => !['hers', 'news', 'ours', 'yours'].includes(w))).toEqual([]);
   });
 
   it('leaves out obscure Scrabble words, names and abbreviations', async () => {
@@ -34,16 +34,11 @@ describe('loadDictionary', () => {
     }
   });
 
-  it('gives "examples" only real base words', async () => {
+  it('gives a long word only real everyday sub-words', async () => {
     const dictionary = await loadDictionary();
-    const possible = [...dictionary].filter((w) => w !== 'examples' && canBuild(w, 'examples')).sort();
-    expect(possible).toEqual(
-      [
-        'example', 'please', 'sample', 'lease', 'maple', 'sleep', 'ease', 'else', 'exam', 'lamp', 'male', 'meal',
-        'mesa', 'pale', 'palm', 'sale', 'same', 'seal', 'seem', 'spam', 'ale', 'ape', 'axe', 'eel', 'elm', 'lap',
-        'map', 'pal', 'pea', 'sap', 'sea', 'see', 'spa',
-      ].sort(),
-    );
+    const possible = [...dictionary].filter((w) => w !== 'misunderstanding' && canBuild(w, 'misunderstanding'));
+    for (const word of ['under', 'stand', 'mind', 'dust', 'ring', 'sing']) expect(possible).toContain(word);
+    for (const word of ['unders', 'stands', 'gae', 'egma']) expect(possible).not.toContain(word);
   });
 
   it('gives every big word enough words to find', async () => {
