@@ -1,0 +1,29 @@
+# CLAUDE.md
+
+Word Builder: a solo word game. A random big word (7-9 letters) appears, and the player has 3 minutes to build as many smaller words from its letters as they can. The results screen shows how many valid words they found. Client-only React app deployed to GitHub Pages. Multiplayer is planned later, so keep game rules in pure code.
+
+This file holds only what you can't learn from the code. Don't add a map of the folders or a list of commands: read the code, `package.json` and `.github/workflows/` instead. If a rule can be checked by oxlint, TypeScript, Jest or CI, put it there and not here.
+
+## How Vadym wants the code
+
+- Stack: Vite, React, TypeScript strict, Tailwind 4, oxlint, npm. Every function is an arrow function, components included.
+- Components only render. State, effects and event handlers go into a custom hook in `src/hooks/`; pure logic goes into `src/utils/` and gets unit tests.
+- Tests use Jest (with `@swc/jest`), not Vitest. They live in the top-level `test/` folder, mirroring `src/`, never next to the code. Coverage must stay at 95% or more.
+- Browser storage: `sessionStorage` only, never `localStorage`.
+- Don't add a dependency without saying why. Never commit secrets.
+
+## Product decisions
+
+- Rules live in one place: `validateWord` (`src/utils/validation.ts`) and `gameReducer` (`src/utils/game.ts`). Multiplayer should reuse them, not copy them.
+- A word counts if it is at least 3 letters, is not the big word, only uses the big word's letters (each at most as often as it occurs), is not a duplicate, and is in the dictionary. Input is lowercase a-z only.
+- The dictionary is bundled and offline: `src/data/valid-words.json` holds every word of 3+ letters that can be built from any big word, taken from the `word-list` package (includes plurals and past tenses). It is a separate chunk, loaded at startup.
+- `src/data/big-words.json` and `valid-words.json` are generated. To change the big words, edit `scripts/candidates.txt` (or `MIN_SUBWORDS` in `scripts/build-words.mjs`) and run `npm run build:words`. Don't edit the JSON by hand.
+- The word list is lenient: it accepts obscure Scrabble words, not only everyday ones.
+- Timer: 3 minutes, based on a deadline (`Date.now()`), not on counting ticks, so a throttled tab doesn't drift.
+
+## How to work with Vadym
+
+- Reply in English, even when Vadym writes in Ukrainian, unless he asks for Ukrainian.
+- Questions and investigations are read-only. Change code only when a change is requested.
+- Before a non-trivial change, state a short plan. Keep each PR to one topic.
+- Before saying a task is done, run the same checks as `.github/workflows/ci.yml` and report failures as they are.
