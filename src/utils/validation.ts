@@ -1,0 +1,43 @@
+import { MIN_WORD_LENGTH } from './config';
+import { canBuild } from './letters';
+
+export type ValidationError =
+  | 'too-short'
+  | 'is-big-word'
+  | 'bad-letters'
+  | 'duplicate'
+  | 'not-a-word';
+
+export type ValidationResult = { ok: true } | { ok: false; error: ValidationError };
+
+type ValidateArgs = {
+  word: string;
+  bigWord: string;
+  found: readonly string[];
+  dictionary: ReadonlySet<string>;
+};
+
+/** The one place that decides whether a word counts. Pure, so a multiplayer server can reuse it. */
+export const validateWord = ({ word, bigWord, found, dictionary }: ValidateArgs): ValidationResult => {
+  if (word.length < MIN_WORD_LENGTH) return { ok: false, error: 'too-short' };
+  if (word === bigWord) return { ok: false, error: 'is-big-word' };
+  if (!canBuild(word, bigWord)) return { ok: false, error: 'bad-letters' };
+  if (found.includes(word)) return { ok: false, error: 'duplicate' };
+  if (!dictionary.has(word)) return { ok: false, error: 'not-a-word' };
+  return { ok: true };
+};
+
+export const errorMessage = (error: ValidationError): string => {
+  switch (error) {
+    case 'too-short':
+      return `Words need at least ${MIN_WORD_LENGTH} letters`;
+    case 'is-big-word':
+      return "That's the big word itself";
+    case 'bad-letters':
+      return 'You can only use the letters of the big word, each as often as it appears';
+    case 'duplicate':
+      return 'You already found that word';
+    case 'not-a-word':
+      return 'Not in the dictionary';
+  }
+};

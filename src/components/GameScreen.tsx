@@ -1,0 +1,73 @@
+import { useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
+import { errorMessage, type ValidationError } from '../utils/validation';
+import { formatTime } from '../utils/time';
+import { LetterTiles } from './LetterTiles';
+import { WordList } from './WordList';
+
+type Props = {
+  bigWord: string;
+  words: readonly string[];
+  input: string;
+  error: ValidationError | null;
+  remaining: number;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onSubmit: (event: FormEvent) => void;
+};
+
+const LOW_TIME_SECONDS = 30;
+
+export const GameScreen = ({ bigWord, words, input, error, remaining, onChange, onSubmit }: Props) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  return (
+    <section className="flex flex-col items-center gap-6">
+      <div className="flex w-full items-center justify-between text-lg">
+        <span className="text-slate-300">
+          Words: <strong className="text-emerald-400">{words.length}</strong>
+        </span>
+        <span
+          role="timer"
+          aria-label="Time left"
+          className={`font-mono text-2xl font-bold ${remaining <= LOW_TIME_SECONDS ? 'text-rose-400' : 'text-slate-100'}`}
+        >
+          {formatTime(remaining)}
+        </span>
+      </div>
+
+      <LetterTiles bigWord={bigWord} input={input} />
+
+      <form onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-2">
+        <div className="flex gap-2">
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={onChange}
+            aria-label="Your word"
+            aria-invalid={error !== null}
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="Type a word and press Enter"
+            className="min-w-0 flex-1 rounded-lg bg-slate-800 px-4 py-3 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 focus:ring-amber-400"
+          />
+          <button
+            type="submit"
+            className="rounded-lg bg-amber-400 px-5 font-bold text-slate-900 hover:bg-amber-300"
+          >
+            Add
+          </button>
+        </div>
+        <p role="alert" className="min-h-6 text-rose-400">
+          {error === null ? '' : errorMessage(error)}
+        </p>
+      </form>
+
+      <WordList words={words} emptyText="Your words will show up here" />
+    </section>
+  );
+};
