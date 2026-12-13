@@ -1,4 +1,4 @@
-import { BIG_WORDS, loadDictionary } from '../../src/data/words';
+import { BIG_WORDS, checkWordOnlineIfKnown, loadDictionary } from '../../src/data/words';
 import { isPlainInflection } from '../../src/utils/inflections';
 import { canBuild } from '../../src/utils/letters';
 
@@ -58,5 +58,26 @@ describe('loadDictionary', () => {
     const dictionary = await loadDictionary();
     const sample = [...dictionary].filter((w) => w.length === 3).slice(0, 50);
     expect(sample.some((w) => BIG_WORDS.some((b) => canBuild(w, b)))).toBe(true);
+  });
+});
+
+describe('checkWordOnlineIfKnown', () => {
+  const original = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = original;
+  });
+
+  it('never accepts acronyms or names via the web service, even if it answers 200', async () => {
+    const fetchMock = jest.fn(() => Promise.resolve({ status: 200 } as Response));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    expect(await checkWordOnlineIfKnown('nato')).toBe('missing');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('asks the web service about a real word missing from the common list', async () => {
+    const fetchMock = jest.fn(() => Promise.resolve({ status: 200 } as Response));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    expect(await checkWordOnlineIfKnown('potion')).toBe('found');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
