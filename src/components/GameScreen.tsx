@@ -10,13 +10,14 @@ type Props = {
   input: string;
   error: ValidationError | null;
   remaining: number;
+  checking: boolean;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (event: FormEvent) => void;
 };
 
 const LOW_TIME_SECONDS = 30;
 
-export const GameScreen = ({ bigWord, words, input, error, remaining, onChange, onSubmit }: Props) => {
+export const GameScreen = ({ bigWord, words, input, error, remaining, checking, onChange, onSubmit }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -65,6 +66,9 @@ export const GameScreen = ({ bigWord, words, input, error, remaining, onChange, 
         <p role="alert" className="min-h-6 text-rose-400">
           {error === null ? '' : errorMessage(error)}
         </p>
+        <output className="block min-h-6 text-slate-400">
+          {checking ? 'Checking online…' : ''}
+        </output>
       </form>
 
       <WordList words={words} emptyText="Your words will show up here" />

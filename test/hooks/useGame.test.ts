@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useGame } from '../../src/hooks/useGame';
 
@@ -49,6 +49,57 @@ describe('useGame', () => {
     expect(result.current.error).toBe('non-english');
     act(() => result.current.handleChange(change('r')));
     expect(result.current.error).toBeNull();
+  });
+
+  describe('online fallback', () => {
+    // "tear" is buildable from "teacher" but missing from this tiny offline list.
+    const type = (result: { current: ReturnType<typeof useGame> }, word: string) => {
+      act(() => result.current.handleChange(change(word)));
+      act(() => result.current.handleSubmit(submit));
+    };
+
+    it('accepts a word the online dictionary knows, without blocking the game', async () => {
+      jest.useRealTimers();
+      let resolve: (value: 'found') => void = () => {};
+      const lookup = jest.fn(() => new Promise<'found'>((r) => (resolve = r)));
+      const { result } = renderHook(() => useGame({ ...options, lookup }));
+      act(() => result.current.start());
+      type(result, 'tear');
+      expect(lookup).toHaveBeenCalledWith('tear');
+      expect(result.current.checking).toBe(true);
+      type(result, 'tea'); // keeps working while the lookup is pending
+      expect(result.current.words).toEqual(['tea']);
+      await act(async () => resolve('found'));
+      expect(result.current.checking).toBe(false);
+      expect(result.current.words).toEqual(['tear', 'tea']);
+    });
+
+    it('rejects a word the online dictionary does not know', async () => {
+      const lookup = jest.fn(() => Promise.resolve('missing' as const));
+      const { result } = renderHook(() => useGame({ ...options, lookup }));
+      act(() => result.current.start());
+      type(result, 'tear');
+      await waitFor(() => expect(result.current.error).toBe('not-a-word'));
+    });
+
+    it('rejects with a short message when the lookup is unavailable', async () => {
+      const lookup = jest.fn(() => Promise.resolve('unavailable' as const));
+      const { result } = renderHook(() => useGame({ ...options, lookup }));
+      act(() => result.current.start());
+      type(result, 'tear');
+      await waitFor(() => expect(result.current.error).toBe('check-failed'));
+      expect(result.current.words).toEqual([]);
+    });
+
+    it('never goes online for other rule violations', () => {
+      const lookup = jest.fn();
+      const { result } = renderHook(() => useGame({ ...options, lookup }));
+      act(() => result.current.start());
+      type(result, 'xyz');
+      type(result, 'at');
+      expect(lookup).not.toHaveBeenCalled();
+      expect(result.current.error).toBe('too-short');
+    });
   });
 
   it('ignores an empty submit', () => {

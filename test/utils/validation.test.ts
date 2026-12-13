@@ -32,6 +32,7 @@ describe('errorMessage', () => {
     'duplicate',
     'not-a-word',
     'non-english',
+    'check-failed',
   ])('has a message for %s', (error) => {
     expect(errorMessage(error).length).toBeGreaterThan(0);
   });

@@ -28,6 +28,7 @@ describe('GameScreen', () => {
     input: '',
     error: null,
     remaining: 20,
+    checking: false,
     onChange: jest.fn(),
     onSubmit: jest.fn(),
   };
@@ -36,6 +37,11 @@ describe('GameScreen', () => {
     render(<GameScreen {...props} />);
     expect(screen.getByRole('timer')).toHaveTextContent('0:20');
     expect(screen.getByRole('timer')).toHaveClass('text-rose-400');
+  });
+
+  it('shows when a word is being checked online', () => {
+    render(<GameScreen {...props} checking />);
+    expect(screen.getByRole('status')).toHaveTextContent('Checking online');
   });
 
   it('shows a normal timer and the error message', () => {

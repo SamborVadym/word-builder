@@ -46,6 +46,29 @@ describe('gameReducer', () => {
     expect(gameReducer(playing, { type: 'clearError' })).toBe(playing);
   });
 
+  it('accepts an online-verified word but still applies the other rules', () => {
+    const accepted = gameReducer(playing, { type: 'acceptVerified', word: 'each', bigWord: 'teacher' });
+    expect(accepted.words).toEqual(['each']);
+    const dup = gameReducer(accepted, { type: 'acceptVerified', word: 'each', bigWord: 'teacher' });
+    expect(dup.words).toEqual(['each']);
+    expect(dup.error).toBe('duplicate');
+  });
+
+  it('ignores online results for another round or a finished game', () => {
+    expect(gameReducer(playing, { type: 'acceptVerified', word: 'rare', bigWord: 'other' })).toBe(playing);
+    const finished = { ...playing, phase: 'finished' as const };
+    expect(gameReducer(finished, { type: 'acceptVerified', word: 'each', bigWord: 'teacher' })).toBe(finished);
+  });
+
+  it('shows the rejection of an online lookup', () => {
+    expect(gameReducer(playing, { type: 'reject', error: 'check-failed', bigWord: 'teacher' }).error).toBe(
+      'check-failed',
+    );
+    expect(gameReducer(playing, { type: 'reject', error: 'not-a-word', bigWord: 'other' })).toBe(playing);
+    const finished = { ...playing, phase: 'finished' as const };
+    expect(gameReducer(finished, { type: 'reject', error: 'not-a-word', bigWord: 'teacher' })).toBe(finished);
+  });
+
   it('flags non-English characters only while playing', () => {
     expect(gameReducer(playing, { type: 'badCharacters' }).error).toBe('non-english');
     expect(gameReducer(initialGameState, { type: 'badCharacters' })).toBe(initialGameState);
