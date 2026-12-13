@@ -12,8 +12,8 @@ describe('BIG_WORDS', () => {
 describe('BIG_WORDS base forms', () => {
   it('has no adverbs (-ly) and no plurals, only base forms (Vadym)', () => {
     expect(BIG_WORDS.filter((w) => w.endsWith('ly'))).toEqual([]);
-    // "congratulations" has no singular, and "troubleshooting"/"notwithstanding" are not plurals either.
-    expect(BIG_WORDS.filter((w) => w.endsWith('s') && !w.endsWith('ss'))).toEqual(['congratulations']);
+    // "congratulations" has no singular, and "contemporaneous" is an adjective that happens to end in s.
+    expect(BIG_WORDS.filter((w) => w.endsWith('s') && !w.endsWith('ss'))).toEqual(['congratulations', 'contemporaneous']);
   });
 });
 
