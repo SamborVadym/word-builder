@@ -1,6 +1,7 @@
 import { longestWord, sortForResults } from '../utils/game';
 import { resultWords } from '../utils/possible';
 import { AllWordsList } from './AllWordsList';
+import { DefinitionHint } from './DefinitionHint';
 import { WordList } from './WordList';
 
 type Props = {
@@ -23,6 +24,7 @@ export const ResultsScreen = ({ bigWord, words, possible, goal, showAll, onToggl
       <h2 className="text-2xl font-bold text-slate-100">Time's up!</h2>
       <p className="text-slate-300">
         Word: <strong className="text-amber-400 uppercase">{bigWord}</strong>
+        <DefinitionHint word={bigWord} large />
       </p>
       <p className="text-5xl font-bold text-emerald-400" data-testid="score">
         {words.length}
