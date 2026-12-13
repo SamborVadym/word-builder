@@ -9,11 +9,36 @@ describe('BIG_WORDS', () => {
 });
 
 describe('loadDictionary', () => {
-  it('contains inflected forms and rejects non-words', async () => {
+  it('contains common words and their inflected forms', async () => {
     const dictionary = await loadDictionary();
-    expect(dictionary.has('rats')).toBe(true);
-    expect(dictionary.has('rated')).toBe(true);
-    expect(dictionary.has('qzx')).toBe(false);
+    for (const word of ['rare', 'rats', 'rated', 'games', 'seems', 'masses', 'seas']) {
+      expect(dictionary.has(word)).toBe(true);
+    }
+  });
+
+  it('leaves out obscure Scrabble words, names and abbreviations', async () => {
+    const dictionary = await loadDictionary();
+    for (const word of ['gae', 'egma', 'sessa', 'smee', 'ames', 'mae', 'sam', 'qzx']) {
+      expect(dictionary.has(word)).toBe(false);
+    }
+  });
+
+  it('gives "messages" only real everyday words', async () => {
+    const dictionary = await loadDictionary();
+    const possible = [...dictionary].filter((w) => w !== 'messages' && canBuild(w, 'messages')).sort();
+    expect(possible).toEqual([
+      'age', 'ages', 'ease', 'game', 'games', 'gas', 'gases', 'gem', 'gems', 'mass', 'masses', 'mega',
+      'mesa', 'mess', 'message', 'messes', 'sag', 'sage', 'sages', 'same', 'sea', 'seas', 'see', 'seem',
+      'seems', 'sees',
+    ]);
+  });
+
+  it('gives every big word enough words to find', async () => {
+    const dictionary = await loadDictionary();
+    for (const big of BIG_WORDS) {
+      const count = [...dictionary].filter((w) => w !== big && canBuild(w, big)).length;
+      expect(count).toBeGreaterThanOrEqual(25);
+    }
   });
 
   it('knows every sub-word of every big word', async () => {
