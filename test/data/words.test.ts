@@ -1,4 +1,5 @@
 import { BIG_WORDS, loadDictionary } from '../../src/data/words';
+import { isPlainInflection } from '../../src/utils/inflections';
 import { canBuild } from '../../src/utils/letters';
 
 describe('BIG_WORDS', () => {
@@ -9,11 +10,21 @@ describe('BIG_WORDS', () => {
 });
 
 describe('loadDictionary', () => {
-  it('contains common words and their inflected forms', async () => {
+  it('contains common base words and -es, -ing and -er forms', async () => {
     const dictionary = await loadDictionary();
-    for (const word of ['rare', 'rats', 'rated', 'games', 'seems', 'masses', 'seas']) {
+    for (const word of ['rare', 'game', 'seem', 'arches', 'ashes', 'dancer', 'caring', 'seed', 'news']) {
       expect(dictionary.has(word)).toBe(true);
     }
+  });
+
+  it('has no word that is just another listed word plus s or ed', async () => {
+    const dictionary = await loadDictionary();
+    for (const word of ['games', 'gems', 'seams', 'seems', 'rats', 'rated', 'owned', 'hated']) {
+      expect(dictionary.has(word)).toBe(false);
+    }
+    // The build script mirrors isPlainInflection; only these look like plurals but are different words.
+    const leftovers = [...dictionary].filter((w) => isPlainInflection(w, dictionary)).sort();
+    expect(leftovers).toEqual(['hers', 'news', 'ours', 'yours']);
   });
 
   it('leaves out obscure Scrabble words, names and abbreviations', async () => {
@@ -23,14 +34,16 @@ describe('loadDictionary', () => {
     }
   });
 
-  it('gives "messages" only real everyday words', async () => {
+  it('gives "examples" only real base words', async () => {
     const dictionary = await loadDictionary();
-    const possible = [...dictionary].filter((w) => w !== 'messages' && canBuild(w, 'messages')).sort();
-    expect(possible).toEqual([
-      'age', 'ages', 'ease', 'game', 'games', 'gas', 'gases', 'gem', 'gems', 'mass', 'masses', 'mega',
-      'mesa', 'mess', 'message', 'messes', 'sag', 'sage', 'sages', 'same', 'sea', 'seas', 'see', 'seem',
-      'seems', 'sees',
-    ]);
+    const possible = [...dictionary].filter((w) => w !== 'examples' && canBuild(w, 'examples')).sort();
+    expect(possible).toEqual(
+      [
+        'example', 'please', 'sample', 'lease', 'maple', 'sleep', 'ease', 'else', 'exam', 'lamp', 'male', 'meal',
+        'mesa', 'pale', 'palm', 'sale', 'same', 'seal', 'seem', 'spam', 'ale', 'ape', 'axe', 'eel', 'elm', 'lap',
+        'map', 'pal', 'pea', 'sap', 'sea', 'see', 'spa',
+      ].sort(),
+    );
   });
 
   it('gives every big word enough words to find', async () => {

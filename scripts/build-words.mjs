@@ -8,7 +8,8 @@
 //     words (`most-common-words-by-language`), minus scripts/exclude.txt (first names, abbreviations), or
 //   - a regular inflection (plural, past tense, -ing, -er, -est, -ly) of such a word that is also in the
 //     50,000 most popular words of `popular-english-words` (this filters out forms like "hads" or "feer"
-//     that only exist in Scrabble lists).
+//     that only exist in Scrabble lists);
+//   - but a form that is just a listed word plus "s" or "ed" is dropped again (see isPlainInflection).
 import fs from 'node:fs';
 import wordListPath from 'word-list';
 
@@ -63,7 +64,17 @@ for (const base of bases) {
     if (scrabble.has(form) && popular.has(form) && !excluded.has(form)) common.add(form);
   }
 }
-const dictionary = [...common].filter((w) => w.length >= MIN_WORD);
+// Vadym: a word that is just another word of the list plus "s" (plural) or "ed" (past tense) does not count.
+// This mirrors isPlainInflection in src/utils/inflections.ts (a test keeps the two in sync).
+const isPlainInflection = (word, known) =>
+  (word.endsWith('s') && known.has(word.slice(0, -1))) ||
+  (word.endsWith('ed') && known.has(word.slice(0, -2))) ||
+  (word.endsWith('ed') && !word.endsWith('eed') && known.has(word.slice(0, -1)));
+// Different words that merely look like a plural.
+const KEEP_FORMS = new Set(['news', 'hers', 'ours', 'yours', 'pants']);
+const dictionary = [...common].filter(
+  (w) => w.length >= MIN_WORD && (KEEP_FORMS.has(w) || !isPlainInflection(w, common)),
+);
 
 const countLetters = (word) => {
   const counts = {};
