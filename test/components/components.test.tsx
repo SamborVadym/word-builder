@@ -58,16 +58,54 @@ describe('GameScreen', () => {
 });
 
 describe('ResultsScreen', () => {
+  const possible = ['cheat', 'each', 'tea', 'ear', 'ace', 'arc', 'rat', 'art', 'car', 'cat'];
+
   it('shows the count, the longest word and the words', () => {
-    render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possibleCount={10} onPlayAgain={jest.fn()} />);
+    render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByTestId('score')).toHaveTextContent('2');
     expect(screen.getByText('words found of 10 possible')).toBeInTheDocument();
     expect(screen.getByText('cheat', { selector: 'strong' })).toBeInTheDocument();
   });
 
   it('handles no words', () => {
-    render(<ResultsScreen bigWord="teacher" words={[]} possibleCount={10} onPlayAgain={jest.fn()} />);
+    render(<ResultsScreen bigWord="teacher" words={[]} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByText(/didn't find any/i)).toBeInTheDocument();
     expect(screen.queryByText(/longest word/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('ResultsScreen show all words', () => {
+  const possible = ['cheat', 'tea', 'ear'];
+
+  it('lists every possible word, marking the ones found', () => {
+    render(
+      <ResultsScreen
+        bigWord="teacher"
+        words={['tea']}
+        possible={possible}
+        showAll
+        onToggleShowAll={jest.fn()}
+        onPlayAgain={jest.fn()}
+      />,
+    );
+    const items = screen.getAllByRole('listitem').map((li) => [li.textContent, li.dataset.found]);
+    expect(items).toEqual([['cheat', 'false'], ['ear', 'false'], ['tea', 'true']]);
+    expect(screen.getByRole('button', { name: 'Show only my words' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('calls the toggle from the button', async () => {
+    const onToggleShowAll = jest.fn();
+    render(
+      <ResultsScreen
+        bigWord="teacher"
+        words={[]}
+        possible={possible}
+        showAll={false}
+        onToggleShowAll={onToggleShowAll}
+        onPlayAgain={jest.fn()}
+      />,
+    );
+    screen.getByRole('button', { name: 'Show all words' }).click();
+    expect(onToggleShowAll).toHaveBeenCalled();
   });
 });

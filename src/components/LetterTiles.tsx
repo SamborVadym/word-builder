@@ -5,7 +5,7 @@ type Props = { bigWord: string; input: string };
 export const LetterTiles = ({ bigWord, input }: Props) => {
   const used = usedTiles(bigWord, input);
   return (
-    <ul aria-label={`Big word: ${bigWord}`} className="flex flex-wrap justify-center gap-2">
+    <ul aria-label={`Word: ${bigWord}`} className="flex flex-wrap justify-center gap-2">
       {[...bigWord].map((letter, index) => (
         <li
           key={index}

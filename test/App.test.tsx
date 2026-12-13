@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../src/App';
 import { BIG_WORDS } from '../src/data/words';
@@ -16,7 +16,7 @@ describe('App', () => {
     expect(screen.getByText(/loading dictionary/i)).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Start' }));
 
-    expect(screen.getByRole('list', { name: `Big word: ${bigWord}` })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: `Word: ${bigWord}` })).toBeInTheDocument();
     expect(screen.getByRole('timer')).toHaveTextContent('3:00');
 
     const input = screen.getByRole('textbox', { name: 'Your word' });
@@ -51,6 +51,15 @@ describe('App', () => {
     expect(screen.getByTestId('score')).toHaveTextContent('1');
     expect(screen.getByText(/^word found of \d+ possible$/)).toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Show all words' }));
+    const all = screen.getByRole('list', { name: 'All possible words' });
+    expect(all).toHaveTextContent(word);
+    expect(within(all).getAllByRole('listitem').length).toBeGreaterThan(10);
+    expect(within(all).getByText(word)).toHaveAttribute('data-found', 'true');
+    await user.click(screen.getByRole('button', { name: 'Show only my words' }));
+    expect(screen.queryByRole('list', { name: 'All possible words' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Show all words' }));
     await user.click(screen.getByRole('button', { name: 'Play again' }));
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
   });
