@@ -24,12 +24,16 @@ export const Game = ({ dictionary }: Props) => {
     );
   }
   if (game.phase === 'finished') {
-    return <ResultsScreen
+    return (
+      <ResultsScreen
         bigWord={game.bigWord}
         words={game.words}
-        possibleCount={game.possibleCount}
+        possible={game.possible}
+        showAll={game.showAll}
+        onToggleShowAll={game.toggleShowAll}
         onPlayAgain={game.reset}
-      />;
+      />
+    );
   }
   return <StartScreen onStart={game.start} />;
 };

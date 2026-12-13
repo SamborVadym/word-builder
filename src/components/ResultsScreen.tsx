@@ -1,40 +1,57 @@
 import { longestWord, sortForResults } from '../utils/game';
+import { resultWords } from '../utils/possible';
+import { AllWordsList } from './AllWordsList';
 import { WordList } from './WordList';
 
 type Props = {
   bigWord: string;
   words: readonly string[];
-  possibleCount: number;
+  possible: readonly string[];
+  showAll: boolean;
+  onToggleShowAll: () => void;
   onPlayAgain: () => void;
 };
 
-export const ResultsScreen = ({ bigWord, words, possibleCount, onPlayAgain }: Props) => {
+const buttonClass =
+  'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
+
+export const ResultsScreen = ({ bigWord, words, possible, showAll, onToggleShowAll, onPlayAgain }: Props) => {
   const longest = longestWord(words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
       <h2 className="text-2xl font-bold text-slate-100">Time's up!</h2>
       <p className="text-slate-300">
-        Big word: <strong className="text-amber-400 uppercase">{bigWord}</strong>
+        Word: <strong className="text-amber-400 uppercase">{bigWord}</strong>
       </p>
       <p className="text-5xl font-bold text-emerald-400" data-testid="score">
         {words.length}
       </p>
       <p className="text-slate-300">
-        {words.length === 1 ? 'word found' : 'words found'} of {possibleCount} possible
+        {words.length === 1 ? 'word found' : 'words found'} of {possible.length} possible
       </p>
       {longest !== null && (
         <p className="text-slate-400">
           Longest word: <strong className="text-slate-100">{longest}</strong>
         </p>
       )}
-      <WordList words={sortForResults(words)} emptyText="You didn't find any words this time" />
-      <button
-        type="button"
-        onClick={onPlayAgain}
-        className="rounded-xl bg-amber-400 px-8 py-3 text-xl font-bold text-slate-900 hover:bg-amber-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50"
-      >
-        Play again
-      </button>
+      {showAll ? (
+        <AllWordsList words={resultWords(possible, words)} />
+      ) : (
+        <WordList words={sortForResults(words)} emptyText="You didn't find any words this time" />
+      )}
+      <div className="flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={onToggleShowAll}
+          aria-pressed={showAll}
+          className={`${buttonClass} bg-slate-800 text-slate-100 hover:bg-slate-700`}
+        >
+          {showAll ? 'Show only my words' : 'Show all words'}
+        </button>
+        <button type="button" onClick={onPlayAgain} className={`${buttonClass} bg-amber-400 text-slate-900 hover:bg-amber-300`}>
+          Play again
+        </button>
+      </div>
     </section>
   );
 };

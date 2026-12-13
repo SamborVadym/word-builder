@@ -1,21 +1,39 @@
-import { countPossibleWords } from '../../src/utils/possible';
+import { possibleWords, resultWords } from '../../src/utils/possible';
 import { loadDictionary } from '../../src/data/words';
 
-describe('countPossibleWords', () => {
+describe('possibleWords', () => {
   const dictionary = new Set(['tea', 'ear', 'at', 'teacher', 'rare', 'each', 'xyz']);
 
-  it('counts words that follow the rules for the big word', () => {
-    // tea, ear, each: long enough and buildable. "at" is too short, "teacher" is the big word,
+  it('lists words that follow the rules for the big word, longest first', () => {
+    // each, ear, tea: long enough and buildable. "at" is too short, "teacher" is the big word,
     // "rare" needs two r's and "xyz" has unavailable letters.
-    expect(countPossibleWords('teacher', dictionary)).toBe(3);
+    expect(possibleWords('teacher', dictionary)).toEqual(['each', 'ear', 'tea']);
   });
 
-  it('is 0 before a round starts', () => {
-    expect(countPossibleWords('', dictionary)).toBe(0);
+  it('is empty before a round starts', () => {
+    expect(possibleWords('', dictionary)).toEqual([]);
   });
 
-  it('gives a sensible number with the real dictionary', async () => {
-    const count = countPossibleWords('traveler', await loadDictionary());
-    expect(count).toBeGreaterThanOrEqual(25);
+  it('gives a sensible list with the real dictionary', async () => {
+    const words = possibleWords('traveler', await loadDictionary());
+    expect(words.length).toBeGreaterThanOrEqual(25);
+    expect(words).toContain('rare');
+  });
+});
+
+describe('resultWords', () => {
+  it('marks found and missed words, longest first', () => {
+    expect(resultWords(['each', 'ear', 'tea'], ['tea'])).toEqual([
+      { word: 'each', found: false },
+      { word: 'ear', found: false },
+      { word: 'tea', found: true },
+    ]);
+  });
+
+  it('includes found words that are not in the possible list', () => {
+    expect(resultWords(['tea'], ['teas', 'tea'])).toEqual([
+      { word: 'teas', found: true },
+      { word: 'tea', found: true },
+    ]);
   });
 });

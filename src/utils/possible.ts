@@ -1,12 +1,22 @@
 import { MIN_WORD_LENGTH } from './config';
 import { canBuild } from './letters';
 
+/** Longest first, then alphabetical. */
+const byLengthThenAlphabet = (a: string, b: string): number => b.length - a.length || a.localeCompare(b);
+
 /** Every dictionary word the player can score with this big word (same rules as validateWord). */
-export const countPossibleWords = (bigWord: string, dictionary: ReadonlySet<string>): number => {
-  if (bigWord === '') return 0;
-  let count = 0;
-  for (const word of dictionary) {
-    if (word.length >= MIN_WORD_LENGTH && word !== bigWord && canBuild(word, bigWord)) count++;
-  }
-  return count;
+export const possibleWords = (bigWord: string, dictionary: ReadonlySet<string>): string[] => {
+  if (bigWord === '') return [];
+  return [...dictionary]
+    .filter((word) => word.length >= MIN_WORD_LENGTH && word !== bigWord && canBuild(word, bigWord))
+    .sort(byLengthThenAlphabet);
+};
+
+export type ResultWord = { word: string; found: boolean };
+
+/** All possible words plus any extra word the player found (for example one confirmed online), marked found or missed. */
+export const resultWords = (possible: readonly string[], found: readonly string[]): ResultWord[] => {
+  const foundSet = new Set(found);
+  const all = new Set([...possible, ...found]);
+  return [...all].sort(byLengthThenAlphabet).map((word) => ({ word, found: foundSet.has(word) }));
 };
