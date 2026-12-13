@@ -3,7 +3,7 @@ import { BIG_WORDS, checkWordOnlineIfKnown } from '../data/words';
 import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
 import { gameReducer, initialGameState } from '../utils/game';
 import { sanitizeInput } from '../utils/letters';
-import type { LookupResult } from '../utils/onlineDictionary';
+import type { LookupResult } from '../types/network';
 import { possibleWords, totalWords } from '../utils/possible';
 import { pickRandom, shuffle } from '../utils/random';
 import { validateWord } from '../utils/validation';

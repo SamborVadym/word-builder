@@ -1,26 +1,7 @@
 import { MIN_WORD_LENGTH } from './config';
 import { isPlainInflection } from './inflections';
+import type { ValidateArgs, ValidationError, ValidationResult } from '../types/game';
 import { canBuild } from './letters';
-
-export type ValidationError =
-  | 'too-short'
-  | 'is-big-word'
-  | 'bad-letters'
-  | 'duplicate'
-  | 'not-a-word'
-  | 'inflected'
-  | 'non-english'
-  | 'check-failed';
-
-export type ValidationResult = { ok: true } | { ok: false; error: ValidationError };
-
-type ValidateArgs = {
-  word: string;
-  bigWord: string;
-  found: readonly string[];
-  dictionary: ReadonlySet<string>;
-  minLength?: number;
-};
 
 /** The one place that decides whether a word counts. Pure, so a multiplayer server can reuse it. */
 export const validateWord = ({ word, bigWord, found, dictionary, minLength = MIN_WORD_LENGTH }: ValidateArgs): ValidationResult => {

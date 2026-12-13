@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
-import { errorMessage, type ValidationError } from '../utils/validation';
+import type { ValidationError } from '../types/game';
+import { errorMessage } from '../utils/validation';
 import { formatTime } from '../utils/time';
 import { DefinitionHint } from './DefinitionHint';
 import { LetterTiles } from './LetterTiles';

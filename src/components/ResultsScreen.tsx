@@ -1,7 +1,7 @@
 import { longestWord, sortForResults } from '../utils/game';
 import { encouragement } from '../utils/encouragement';
 import { resultWords, totalWords } from '../utils/possible';
-import type { ScoreUpdate } from '../utils/scores';
+import type { ScoreUpdate } from '../types/scores';
 import { AllWordsList } from './AllWordsList';
 import { DefinitionHint } from './DefinitionHint';
 import { WordList } from './WordList';

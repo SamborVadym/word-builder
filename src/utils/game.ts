@@ -1,27 +1,6 @@
 import { MIN_WORD_LENGTH } from './config';
-import { validateWord, type ValidationError } from './validation';
-
-export type Phase = 'idle' | 'playing' | 'finished';
-
-export type GameState = {
-  phase: Phase;
-  bigWord: string;
-  /** Shortest word that counts this round (a setting). */
-  minLength: number;
-  /** Accepted words, newest first. */
-  words: string[];
-  error: ValidationError | null;
-};
-
-export type GameAction =
-  | { type: 'start'; bigWord: string; minLength?: number }
-  | { type: 'submit'; word: string; dictionary: ReadonlySet<string> }
-  | { type: 'acceptVerified'; word: string; bigWord: string }
-  | { type: 'reject'; error: ValidationError; bigWord: string }
-  | { type: 'badCharacters' }
-  | { type: 'clearError' }
-  | { type: 'finish' }
-  | { type: 'reset' };
+import type { GameAction, GameState } from '../types/game';
+import { validateWord } from './validation';
 
 export const initialGameState: GameState = { phase: 'idle', bigWord: '', minLength: MIN_WORD_LENGTH, words: [], error: null };
 

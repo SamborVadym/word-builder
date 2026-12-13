@@ -1,4 +1,5 @@
-import { useDefinitionHint, type HintState } from '../hooks/useDefinitionHint';
+import { useDefinitionHint } from '../hooks/useDefinitionHint';
+import type { HintState } from '../types/definitions';
 
 type Props = { word: string; large?: boolean };
 

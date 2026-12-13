@@ -1,5 +1,4 @@
-export type Theme = 'dark' | 'light';
-export type Settings = { theme: Theme; durationMinutes: number; minWordLength: number };
+import type { Settings } from '../types/settings';
 
 export const DURATION_OPTIONS = [1, 3, 5] as const;
 export const MIN_LENGTH_OPTIONS = [3, 4, 5] as const;

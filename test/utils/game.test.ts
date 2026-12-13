@@ -1,10 +1,5 @@
-import {
-  gameReducer,
-  initialGameState,
-  longestWord,
-  sortForResults,
-  type GameState,
-} from '../../src/utils/game';
+import type { GameState } from '../../src/types/game';
+import { gameReducer, initialGameState, longestWord, sortForResults } from '../../src/utils/game';
 
 const dictionary = new Set(['tea', 'ear', 'cheat']);
 const playing: GameState = { phase: 'playing', bigWord: 'teacher', minLength: 3, words: [], error: null };

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { fetchDefinition, type DefinitionResult } from '../utils/definitions';
-
-export type HintState = { status: 'idle' } | { status: 'loading' } | DefinitionResult;
+import type { DefinitionResult, HintState } from '../types/definitions';
+import { fetchDefinition } from '../utils/definitions';
 
 const TOOLTIP_WIDTH = 256;
 const GAP = 8;
