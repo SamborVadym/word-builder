@@ -3,9 +3,9 @@ import { isPlainInflection } from '../../src/utils/inflections';
 import { canBuild } from '../../src/utils/letters';
 
 describe('BIG_WORDS', () => {
-  it('has a curated list of everyday words of 15 or more letters', () => {
-    expect(BIG_WORDS.length).toBeGreaterThanOrEqual(50);
-    expect(BIG_WORDS.every((w) => /^[a-z]{15,}$/.test(w))).toBe(true);
+  it('has a curated list of everyday words of 7 to 9 letters', () => {
+    expect(BIG_WORDS.length).toBeGreaterThanOrEqual(150);
+    expect(BIG_WORDS.every((w) => /^[a-z]{7,9}$/.test(w))).toBe(true);
   });
 });
 
@@ -24,7 +24,7 @@ describe('loadDictionary', () => {
     }
     // The build script mirrors isPlainInflection; only these look like plurals but are different words.
     const leftovers = [...dictionary].filter((w) => isPlainInflection(w, dictionary)).sort();
-    expect(leftovers.filter((w) => !['hers', 'news', 'ours', 'yours'].includes(w))).toEqual([]);
+    expect(leftovers.filter((w) => !['hers', 'news', 'ours', 'pants', 'yours'].includes(w))).toEqual([]);
   });
 
   it('leaves out obscure Scrabble words, names and abbreviations', async () => {

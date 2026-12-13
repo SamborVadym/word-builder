@@ -5,7 +5,10 @@
 //   - in the Scrabble-style `word-list` (so it really is an English word), and
 //   - a 3-letter word from scripts/short-words.txt (hand-picked: frequency lists are full of
 //     abbreviations and names at 3 letters), or a 4+ letter word in the 10,000 most common English
-//     words (`most-common-words-by-language`), minus scripts/exclude.txt (first names, abbreviations), or
+//     words (`most-common-words-by-language`), or a 4+ letter word in the BASE_POPULAR_LIMIT most popular
+//     words (`popular-english-words`) that is also a lowercase WordNet word (`wordnet-db`: this keeps
+//     real dictionary words like "mustard" or "garment" and drops names, places and abbreviations),
+//     minus scripts/exclude.txt (leftover names, abbreviations), or
 //   - a regular inflection (plural, past tense, -ing, -er, -est, -ly) of such a word that is also in the
 //     50,000 most popular words of `popular-english-words` (this filters out forms like "hads" or "feer"
 //     that only exist in Scrabble lists);
@@ -15,8 +18,11 @@ import wordListPath from 'word-list';
 
 const MIN_WORD = 3;
 const MIN_SUBWORDS = 25;
-const MIN_BIG_LENGTH = 15; // Vadym: big words are 15+ letters
-const POPULAR_LIMIT = 50000;
+const MIN_BIG_LENGTH = 7; // Vadym: back to the original short big words
+const MAX_BIG_LENGTH = 9;
+const EXCLUDE_BIG = new Set(['flavours', 'organise']); // British spellings
+const POPULAR_LIMIT = 50000; // for inflections
+const BASE_POPULAR_LIMIT = Number(process.env.BASE_POPULAR_LIMIT ?? 50000); // base words; a lowercase, corpus-tagged WordNet word is also required
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const tokens = (path) => read(path).split(/\s+/).filter(Boolean);
@@ -27,11 +33,37 @@ const frequent = read(new URL('../node_modules/most-common-words-by-language/bui
   .map((w) => w.trim().toLowerCase())
   .filter((w) => /^[a-z]+$/.test(w));
 // Plain text on purpose: the file is parsed for its quoted words, never executed.
-const popular = new Set(
-  [...read(new URL('../node_modules/popular-english-words/words.js', import.meta.url)).matchAll(/'([a-z]+)'/g)]
-    .slice(0, POPULAR_LIMIT)
-    .map((m) => m[1]),
-);
+const popularRanked = [
+  ...read(new URL('../node_modules/popular-english-words/words.js', import.meta.url)).matchAll(/'([a-z]+)'/g),
+].map((m) => m[1]);
+const popular = new Set(popularRanked.slice(0, POPULAR_LIMIT));
+
+// WordNet data files keep the original case, so a word that only ever appears capitalised (Russia, Alec) is not
+// a common word. Each line: offset, lex file, type, word count (hex), then (word, lex id) pairs.
+const wordnet = new Set();
+// index.* files give, per lemma, how often its senses were seen in a hand-tagged text corpus (tagsense_cnt):
+// 0 means rare words like "dinger" or "medina". Only words seen at least once count as common.
+const tagged = new Set();
+for (const kind of ['noun', 'verb', 'adj', 'adv']) {
+  for (const line of read(new URL(`../node_modules/wordnet-db/dict/index.${kind}`, import.meta.url)).split('\n')) {
+    if (line === '' || line.startsWith(' ')) continue;
+    const parts = line.split(' ');
+    const pointers = parseInt(parts[3] ?? '0', 10);
+    const senses = parseInt(parts[4 + pointers] ?? '0', 10);
+    if (parseInt(parts[5 + pointers] ?? '0', 10) > 0 || senses >= 3) tagged.add(parts[0] ?? '');
+  }
+}
+for (const kind of ['noun', 'verb', 'adj', 'adv']) {
+  const data = read(new URL(`../node_modules/wordnet-db/dict/data.${kind}`, import.meta.url));
+  for (const line of data.split('\n')) {
+    if (line === '' || line.startsWith(' ')) continue;
+    const parts = line.split(' ');
+    for (let i = 0; i < parseInt(parts[3] ?? '0', 16); i++) {
+      const word = (parts[4 + i * 2] ?? '').replace(/\(.*\)$/, '');
+      if (/^[a-z]+$/.test(word)) wordnet.add(word);
+    }
+  }
+}
 const shortWords = new Set(tokens(new URL('./short-words.txt', import.meta.url)));
 const excluded = new Set(tokens(new URL('./exclude.txt', import.meta.url)));
 const candidates = tokens(new URL('./candidates.txt', import.meta.url));
@@ -39,6 +71,9 @@ const candidates = tokens(new URL('./candidates.txt', import.meta.url));
 const bases = new Set([
   ...[...shortWords].filter((w) => scrabble.has(w)),
   ...frequent.filter((w) => w.length >= 4 && scrabble.has(w) && !excluded.has(w)),
+  ...popularRanked
+    .slice(0, BASE_POPULAR_LIMIT)
+    .filter((w) => w.length >= 4 && scrabble.has(w) && wordnet.has(w) && tagged.has(w) && !excluded.has(w)),
 ]);
 
 const VOWELS = 'aeiou';
@@ -93,8 +128,7 @@ const subWordsOf = (big) => {
 const bigWords = [];
 const valid = new Set();
 for (const word of [...new Set(candidates)].sort()) {
-  if (word.length < MIN_BIG_LENGTH) throw new Error(`Big word too short: ${word}`);
-  if (!scrabble.has(word)) throw new Error(`Big word is not in the word list: ${word}`);
+  if (word.length < MIN_BIG_LENGTH || word.length > MAX_BIG_LENGTH || EXCLUDE_BIG.has(word)) continue;
   const subs = subWordsOf(word);
   if (subs.length < MIN_SUBWORDS) continue;
   bigWords.push(word);
