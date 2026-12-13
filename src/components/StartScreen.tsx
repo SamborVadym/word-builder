@@ -1,12 +1,12 @@
-import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
+import { MIN_WORD_LENGTH } from '../utils/config';
 
-type Props = { onStart: () => void };
+type Props = { minutes: number; onStart: () => void };
 
-export const StartScreen = ({ onStart }: Props) => (
+export const StartScreen = ({ minutes, onStart }: Props) => (
   <section className="flex flex-col items-center gap-6 text-center">
     <p className="max-w-md text-lg text-slate-300">
       You get a big word. Build as many smaller words from its letters as you can in{' '}
-      {GAME_DURATION_SECONDS / 60} minutes.
+      {minutes} {minutes === 1 ? 'minute' : 'minutes'}.
     </p>
     <ul className="list-inside list-disc text-left text-slate-400">
       <li>Words must be real English words, at least {MIN_WORD_LENGTH} letters long</li>
