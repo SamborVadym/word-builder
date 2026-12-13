@@ -1,0 +1,74 @@
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { App } from '../src/App';
+import { BIG_WORDS } from '../src/data/words';
+
+describe('App', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('plays a full round in the browser', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+    const bigWord = BIG_WORDS[0] as string;
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    jest.useFakeTimers({ doNotFake: ['setTimeout', 'queueMicrotask', 'nextTick'] });
+
+    render(<App />);
+    expect(screen.getByText(/loading dictionary/i)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+
+    expect(screen.getByRole('list', { name: `Big word: ${bigWord}` })).toBeInTheDocument();
+    expect(screen.getByRole('timer')).toHaveTextContent('3:00');
+
+    const input = screen.getByRole('textbox', { name: 'Your word' });
+    expect(input).toHaveFocus();
+
+    await user.type(input, 'ab{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent(/at least 3 letters/i);
+
+    await user.type(input, `${bigWord}{Enter}`);
+    expect(screen.getByRole('alert')).toHaveTextContent(/big word itself/i);
+
+    await user.type(input, 'zzz{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent(/only use the letters/i);
+
+    await user.type(input, 'ggg{Enter}');
+
+    // A real sub-word of the first big word: first three letters not guaranteed to be a word, so search.
+    const { loadDictionary } = await import('../src/data/words');
+    const { canBuild } = await import('../src/utils/letters');
+    const dictionary = await loadDictionary();
+    const word = [...dictionary].find((w) => w.length === 3 && canBuild(w, bigWord)) as string;
+    await user.type(input, `${word}{Enter}`);
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent(word);
+
+    await user.type(input, `${word}{Enter}`);
+    expect(screen.getByRole('alert')).toHaveTextContent(/already found/i);
+
+    act(() => jest.advanceTimersByTime(180_000));
+    await waitFor(() => expect(screen.getByText("Time's up!")).toBeInTheDocument());
+    expect(screen.getByTestId('score')).toHaveTextContent('1');
+    expect(screen.getByText('word found')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  });
+});
+
+describe('App with the big word "traveler"', () => {
+  it('accepts "rare" and "tree" and warns about non-English input', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    const input = screen.getByRole('textbox', { name: 'Your word' });
+
+    await user.type(input, 'rare{Enter}');
+    await user.type(input, 'Tree{Enter}');
+    expect(screen.queryByRole('alert')).toHaveTextContent('');
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('rare');
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('tree');
+
+    await user.type(input, 'кфкє');
+    expect(screen.getByRole('alert')).toHaveTextContent(/English letters only/i);
+  });
+});

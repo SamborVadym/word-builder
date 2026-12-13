@@ -1,0 +1,54 @@
+import { validateWord, type ValidationError } from './validation';
+
+export type Phase = 'idle' | 'playing' | 'finished';
+
+export type GameState = {
+  phase: Phase;
+  bigWord: string;
+  /** Accepted words, newest first. */
+  words: string[];
+  error: ValidationError | null;
+};
+
+export type GameAction =
+  | { type: 'start'; bigWord: string }
+  | { type: 'submit'; word: string; dictionary: ReadonlySet<string> }
+  | { type: 'badCharacters' }
+  | { type: 'clearError' }
+  | { type: 'finish' }
+  | { type: 'reset' };
+
+export const initialGameState: GameState = { phase: 'idle', bigWord: '', words: [], error: null };
+
+export const gameReducer = (state: GameState, action: GameAction): GameState => {
+  switch (action.type) {
+    case 'start':
+      return { phase: 'playing', bigWord: action.bigWord, words: [], error: null };
+    case 'submit': {
+      if (state.phase !== 'playing') return state;
+      const result = validateWord({
+        word: action.word,
+        bigWord: state.bigWord,
+        found: state.words,
+        dictionary: action.dictionary,
+      });
+      if (!result.ok) return { ...state, error: result.error };
+      return { ...state, words: [action.word, ...state.words], error: null };
+    }
+    case 'badCharacters':
+      return state.phase === 'playing' ? { ...state, error: 'non-english' } : state;
+    case 'clearError':
+      return state.error === null ? state : { ...state, error: null };
+    case 'finish':
+      return state.phase === 'playing' ? { ...state, phase: 'finished', error: null } : state;
+    case 'reset':
+      return initialGameState;
+  }
+};
+
+export const longestWord = (words: readonly string[]): string | null =>
+  words.reduce<string | null>((best, word) => (best === null || word.length > best.length ? word : best), null);
+
+/** Longest first, then alphabetical. */
+export const sortForResults = (words: readonly string[]): string[] =>
+  [...words].sort((a, b) => b.length - a.length || a.localeCompare(b));
