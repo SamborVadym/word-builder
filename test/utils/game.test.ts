@@ -7,7 +7,7 @@ import {
 } from '../../src/utils/game';
 
 const dictionary = new Set(['tea', 'ear', 'cheat']);
-const playing: GameState = { phase: 'playing', bigWord: 'teacher', words: [], error: null };
+const playing: GameState = { phase: 'playing', bigWord: 'teacher', minLength: 3, words: [], error: null };
 
 describe('gameReducer', () => {
   it('starts a game with a fresh state', () => {

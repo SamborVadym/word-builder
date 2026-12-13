@@ -1,12 +1,12 @@
 import { usedTiles } from '../utils/letters';
 
-type Props = { bigWord: string; input: string };
+type Props = { bigWord: string; letters: string; input: string };
 
-export const LetterTiles = ({ bigWord, input }: Props) => {
-  const used = usedTiles(bigWord, input);
+export const LetterTiles = ({ bigWord, letters, input }: Props) => {
+  const used = usedTiles(letters, input);
   return (
     <ul aria-label={`Word: ${bigWord}`} className="flex flex-wrap justify-center gap-1 sm:gap-1.5">
-      {[...bigWord].map((letter, index) => (
+      {[...letters].map((letter, index) => (
         <li
           key={index}
           data-used={used[index]}

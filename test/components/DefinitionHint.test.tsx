@@ -110,7 +110,7 @@ describe('DefinitionHint', () => {
 
 describe('where the definition hint appears', () => {
   it('is on the big word while playing and on the results screen', () => {
-    const props = { bigWord: 'teacher', words: ['tea'], input: '', error: null, remaining: 100, goal: 10, checking: false, onChange: jest.fn(), onSubmit: jest.fn() };
+    const props = { bigWord: 'teacher', tiles: 'teacher', minLength: 3, onShuffle: jest.fn(), words: ['tea'], input: '', error: null, remaining: 100, goal: 10, checking: false, onChange: jest.fn(), onSubmit: jest.fn() };
     const { unmount } = render(<GameScreen {...props} />);
     expect(screen.getByRole('button', { name: 'Definition of teacher' })).toBeInTheDocument();
     unmount();
