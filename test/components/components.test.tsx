@@ -32,7 +32,7 @@ describe('GameScreen', () => {
     error: null,
     remaining: 20,
     checking: false,
-    goal: 3,
+    total: 10,
     onChange: jest.fn(),
     onSubmit: jest.fn(),
   };
@@ -48,16 +48,9 @@ describe('GameScreen', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Checking online');
   });
 
-  it('shows the words found and the goal', () => {
+  it('shows the words found of the possible words', () => {
     render(<GameScreen {...props} />);
-    expect(screen.getByText(/^Words:/)).toHaveTextContent('Words: 1 · Goal: 3');
-    expect(screen.getByText(/Goal: 3/)).toHaveAttribute('data-reached', 'false');
-  });
-
-  it('marks the goal as reached', () => {
-    render(<GameScreen {...props} words={['tea', 'ear', 'tar']} />);
-    expect(screen.getByText(/Goal: 3/)).toHaveAttribute('data-reached', 'true');
-    expect(screen.getByText(/Goal: 3/)).toHaveTextContent('✓');
+    expect(screen.getByText(/^Words:/)).toHaveTextContent('Words: 1 of 10 possible');
   });
 
   it('shows a normal timer and the error message', () => {
@@ -71,22 +64,19 @@ describe('ResultsScreen', () => {
   const possible = ['cheat', 'each', 'tea', 'ear', 'ace', 'arc', 'rat', 'art', 'car', 'cat'];
 
   it('shows the count, the longest word and the words', () => {
-    render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possible={possible} goal={5} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByTestId('score')).toHaveTextContent('2');
-    expect(screen.getByText('words found')).toBeInTheDocument();
-    expect(screen.getByText('Goal: 5 · 10 possible in total')).toBeInTheDocument();
+    expect(screen.getByText('words found of 10 possible')).toBeInTheDocument();
     expect(screen.getByText('cheat', { selector: 'strong' })).toBeInTheDocument();
   });
 
-  it('says when the goal was reached', () => {
-    render(
-      <ResultsScreen bigWord="teacher" words={['a', 'b', 'c', 'd', 'e']} possible={possible} goal={5} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />,
-    );
-    expect(screen.getByText('Goal reached (5)! · 10 possible in total')).toBeInTheDocument();
+  it('counts a bonus word that is not in the list', () => {
+    render(<ResultsScreen bigWord="teacher" words={['tea', 'zzz']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.getByText('words found of 11 possible')).toBeInTheDocument();
   });
 
   it('handles no words', () => {
-    render(<ResultsScreen bigWord="teacher" words={[]} possible={possible} goal={5} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    render(<ResultsScreen bigWord="teacher" words={[]} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByText(/didn't find any/i)).toBeInTheDocument();
     expect(screen.queryByText(/longest word/i)).not.toBeInTheDocument();
   });
@@ -101,7 +91,7 @@ describe('ResultsScreen show all words', () => {
         bigWord="teacher"
         words={['tea']}
         possible={possible}
-        goal={5}
+       
         showAll
         onToggleShowAll={jest.fn()}
         onPlayAgain={jest.fn()}
@@ -119,7 +109,7 @@ describe('ResultsScreen show all words', () => {
         bigWord="teacher"
         words={[]}
         possible={possible}
-        goal={5}
+       
         showAll={false}
         onToggleShowAll={onToggleShowAll}
         onPlayAgain={jest.fn()}

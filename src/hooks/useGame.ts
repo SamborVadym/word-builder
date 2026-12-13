@@ -4,8 +4,7 @@ import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
 import { gameReducer, initialGameState } from '../utils/game';
 import { sanitizeInput } from '../utils/letters';
 import { checkWordOnline, type LookupResult } from '../utils/onlineDictionary';
-import { goalFor } from '../utils/goal';
-import { possibleWords } from '../utils/possible';
+import { possibleWords, totalWords } from '../utils/possible';
 import { pickRandom, shuffle } from '../utils/random';
 import { validateWord } from '../utils/validation';
 import { useCountdown } from './useCountdown';
@@ -108,7 +107,7 @@ export const useGame = ({
     checking: pending > 0,
     possible,
     possibleCount: possible.length,
-    goal: goalFor(possible.length),
+    total: totalWords(possible, state.words),
     showAll,
     toggleShowAll,
     shuffleTiles,

@@ -14,7 +14,7 @@ type Props = {
   error: ValidationError | null;
   remaining: number;
   checking: boolean;
-  goal: number;
+  total: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (event: FormEvent) => void;
   onShuffle: () => void;
@@ -31,7 +31,7 @@ export const GameScreen = ({
   error,
   remaining,
   checking,
-  goal,
+  total,
   onChange,
   onSubmit,
   onShuffle,
@@ -47,10 +47,7 @@ export const GameScreen = ({
       <div className="flex w-full items-center justify-between text-lg">
         <span className="text-slate-300">
           Words: <strong className="text-emerald-400">{words.length}</strong>
-          <span data-reached={words.length >= goal} className={words.length >= goal ? 'text-emerald-400' : 'text-slate-400'}>
-            {' · '}Goal: {goal}
-            {words.length >= goal ? ' ✓' : ''}
-          </span>
+          <span className="text-slate-400"> of {total} possible</span>
         </span>
         <span
           role="timer"

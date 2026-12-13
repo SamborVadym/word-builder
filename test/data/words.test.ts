@@ -7,12 +7,17 @@ describe('BIG_WORDS', () => {
     expect(BIG_WORDS.length).toBeGreaterThanOrEqual(150);
     expect(BIG_WORDS.every((w) => /^[a-z]{7,9}$/.test(w))).toBe(true);
   });
+
+  it('has no plural (+s) or past tense (+ed) of another word', async () => {
+    const known = new Set([...(await loadDictionary()), ...BIG_WORDS]);
+    expect(BIG_WORDS.filter((w) => isPlainInflection(w, known))).toEqual([]);
+  });
 });
 
 describe('loadDictionary', () => {
   it('contains common base words and -es, -ing and -er forms', async () => {
     const dictionary = await loadDictionary();
-    for (const word of ['rare', 'game', 'seem', 'arches', 'ashes', 'dancer', 'caring', 'seed', 'news']) {
+    for (const word of ['rare', 'game', 'seem', 'cries', 'goes', 'dancer', 'caring', 'seed', 'news']) {
       expect(dictionary.has(word)).toBe(true);
     }
   });

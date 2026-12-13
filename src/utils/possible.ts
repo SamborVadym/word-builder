@@ -16,6 +16,10 @@ export const possibleWords = (
     .sort(byLengthThenAlphabet);
 };
 
+/** How many words there are to find: the list's words plus any extra word the player had confirmed online. */
+export const totalWords = (possible: readonly string[], found: readonly string[]): number =>
+  new Set([...possible, ...found]).size;
+
 export type ResultWord = { word: string; found: boolean };
 
 /** All possible words plus any extra word the player found (for example one confirmed online), marked found or missed. */

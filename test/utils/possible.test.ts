@@ -1,4 +1,4 @@
-import { possibleWords, resultWords } from '../../src/utils/possible';
+import { possibleWords, resultWords, totalWords } from '../../src/utils/possible';
 import { loadDictionary } from '../../src/data/words';
 
 describe('possibleWords', () => {
@@ -42,5 +42,12 @@ describe('possibleWords with a longer minimum', () => {
   it('drops shorter words', () => {
     const dictionary = new Set(['tea', 'tear', 'cheat']);
     expect(possibleWords('teacher', dictionary, 4)).toEqual(['cheat', 'tear']);
+  });
+});
+
+describe('totalWords', () => {
+  it('counts the list plus found words that are not in it', () => {
+    expect(totalWords(['tea', 'ear'], ['tea'])).toBe(2);
+    expect(totalWords(['tea', 'ear'], ['tea', 'zzz'])).toBe(3);
   });
 });

@@ -38,10 +38,10 @@ describe('App', () => {
     const { canBuild } = await import('../src/utils/letters');
     const dictionary = await loadDictionary();
     const word = [...dictionary].find((w) => w.length === 3 && canBuild(w, bigWord)) as string;
-    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 0 · Goal: \d+$/);
+    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 0 of \d+ possible$/);
     await user.type(input, `${word}{Enter}`);
     expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent(word);
-    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 1 · Goal: \d+$/);
+    expect(screen.getByText(/^Words:/)).toHaveTextContent(/^Words: 1 of \d+ possible$/);
 
     await user.type(input, `${word}{Enter}`);
     expect(screen.getByRole('alert')).toHaveTextContent(/already found/i);
@@ -50,7 +50,8 @@ describe('App', () => {
     await waitFor(() => expect(screen.getByText("Time's up!")).toBeInTheDocument());
     expect(screen.getByTestId('score')).toHaveTextContent('1');
     expect(screen.getByTestId('best')).toHaveTextContent('New best for this word! Best for this word: 1 · Best overall: 1');
-    expect(screen.getByText(/^Goal: \d+ · \d+ possible in total$/)).toBeInTheDocument();
+    expect(screen.getByTestId('encouragement')).toHaveTextContent(/^New personal best! /);
+    expect(screen.getByText(/^word found of \d+ possible$/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Show all words' }));
     const all = screen.getByRole('list', { name: 'All possible words' });
