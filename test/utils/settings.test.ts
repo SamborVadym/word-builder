@@ -2,7 +2,11 @@ import { DEFAULT_SETTINGS, loadSettings, parseSettings, saveSettings } from '../
 
 describe('parseSettings', () => {
   it('keeps valid values', () => {
-    expect(parseSettings({ theme: 'light', durationMinutes: 5 })).toEqual({ theme: 'light', durationMinutes: 5 });
+    expect(parseSettings({ theme: 'light', durationMinutes: 5, minWordLength: 4 })).toEqual({
+      theme: 'light',
+      durationMinutes: 5,
+      minWordLength: 4,
+    });
   });
 
   it('falls back to the defaults for anything invalid', () => {
@@ -14,12 +18,12 @@ describe('parseSettings', () => {
 
 describe('loadSettings / saveSettings', () => {
   it('defaults to dark and 3 minutes', () => {
-    expect(loadSettings()).toEqual({ theme: 'dark', durationMinutes: 3 });
+    expect(loadSettings()).toEqual({ theme: 'dark', durationMinutes: 3, minWordLength: 3 });
   });
 
   it('round-trips through sessionStorage', () => {
-    saveSettings({ theme: 'light', durationMinutes: 1 });
-    expect(loadSettings()).toEqual({ theme: 'light', durationMinutes: 1 });
+    saveSettings({ theme: 'light', durationMinutes: 1, minWordLength: 5 });
+    expect(loadSettings()).toEqual({ theme: 'light', durationMinutes: 1, minWordLength: 5 });
   });
 
   it('ignores corrupt stored data', () => {

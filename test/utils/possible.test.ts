@@ -37,3 +37,10 @@ describe('resultWords', () => {
     ]);
   });
 });
+
+describe('possibleWords with a longer minimum', () => {
+  it('drops shorter words', () => {
+    const dictionary = new Set(['tea', 'tear', 'cheat']);
+    expect(possibleWords('teacher', dictionary, 4)).toEqual(['cheat', 'tear']);
+  });
+});

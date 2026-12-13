@@ -6,7 +6,7 @@ import { WordList } from '../../src/components/WordList';
 
 describe('LetterTiles', () => {
   it('dims tiles used by the current input', () => {
-    render(<LetterTiles bigWord="seed" input="es" />);
+    render(<LetterTiles bigWord="seed" letters="seed" input="es" />);
     const tiles = screen.getAllByRole('listitem');
     expect(tiles.map((t) => t.dataset.used)).toEqual(['true', 'true', 'false', 'false']);
   });
@@ -24,6 +24,9 @@ describe('WordList', () => {
 describe('GameScreen', () => {
   const props = {
     bigWord: 'teacher',
+    tiles: 'teacher',
+    minLength: 3,
+    onShuffle: jest.fn(),
     words: ['tea'],
     input: '',
     error: null,

@@ -24,6 +24,7 @@ export const App = () => {
         <Game
           dictionary={dictionary.words}
           durationSeconds={settings.durationMinutes * 60}
+          minLength={settings.minWordLength}
           onPlayingChange={app.onPlayingChange}
         />
       )}

@@ -1,5 +1,6 @@
 import { longestWord, sortForResults } from '../utils/game';
 import { resultWords } from '../utils/possible';
+import type { ScoreUpdate } from '../utils/scores';
 import { AllWordsList } from './AllWordsList';
 import { DefinitionHint } from './DefinitionHint';
 import { WordList } from './WordList';
@@ -9,6 +10,7 @@ type Props = {
   words: readonly string[];
   possible: readonly string[];
   goal: number;
+  best?: ScoreUpdate | null;
   showAll: boolean;
   onToggleShowAll: () => void;
   onPlayAgain: () => void;
@@ -17,7 +19,7 @@ type Props = {
 const buttonClass =
   'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
 
-export const ResultsScreen = ({ bigWord, words, possible, goal, showAll, onToggleShowAll, onPlayAgain }: Props) => {
+export const ResultsScreen = ({ bigWord, words, possible, goal, best = null, showAll, onToggleShowAll, onPlayAgain }: Props) => {
   const longest = longestWord(words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
@@ -35,6 +37,12 @@ export const ResultsScreen = ({ bigWord, words, possible, goal, showAll, onToggl
       <p className={words.length >= goal ? 'text-emerald-400' : 'text-slate-400'}>
         {words.length >= goal ? `Goal reached (${goal})!` : `Goal: ${goal}`} · {possible.length} possible in total
       </p>
+      {best !== null && (
+        <p className={best.isNewBest ? 'font-semibold text-emerald-400' : 'text-slate-400'} data-testid="best">
+          {best.isNewBest ? 'New best for this word! ' : ''}Best for this word: {best.current.words[bigWord] ?? 0} · Best overall:{' '}
+          {best.current.overall}
+        </p>
+      )}
       {longest !== null && (
         <p className="text-slate-400">
           Longest word: <strong className="text-slate-100">{longest}</strong>
