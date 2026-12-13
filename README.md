@@ -10,4 +10,4 @@ npm run dev
 npm run lint && npm run typecheck && npm run test:coverage && npm run build
 ```
 
-Words are checked against a bundled offline word list (the `word-list` package). Regenerate the data files with `npm run build:words`.
+Words are checked against a bundled offline list of common English words, with a lookup on dictionaryapi.dev for real words missing from it. Regenerate the data files with `npm run build:words`.

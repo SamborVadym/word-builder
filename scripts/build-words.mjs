@@ -1,15 +1,69 @@
-// Builds src/data/big-words.json and src/data/valid-words.json from scripts/candidates.txt
-// and the `word-list` package (an offline English word list that includes inflected forms).
-// Run with: npm run build:words
+// Builds src/data/big-words.json and src/data/valid-words.json. Run with: npm run build:words
+//
+// valid-words.json holds only COMMON English words (so the game counts real, everyday words and not
+// obscure Scrabble ones). A word is common when it is
+//   - in the Scrabble-style `word-list` (so it really is an English word), and
+//   - a 3-letter word from scripts/short-words.txt (hand-picked: frequency lists are full of
+//     abbreviations and names at 3 letters), or a 4+ letter word in the 10,000 most common English
+//     words (`most-common-words-by-language`), minus scripts/exclude.txt (first names, abbreviations), or
+//   - a regular inflection (plural, past tense, -ing, -er, -est, -ly) of such a word that is also in the
+//     50,000 most popular words of `popular-english-words` (this filters out forms like "hads" or "feer"
+//     that only exist in Scrabble lists).
 import fs from 'node:fs';
 import wordListPath from 'word-list';
 
 const MIN_WORD = 3;
-const MIN_SUBWORDS = 70;
-const EXCLUDE = new Set(['flavours', 'organise']); // British spellings
+const MIN_SUBWORDS = 25;
+const POPULAR_LIMIT = 50000;
+const EXCLUDE_BIG = new Set(['flavours', 'organise']); // British spellings
 
-const dictionary = fs.readFileSync(wordListPath, 'utf8').split('\n').filter((w) => w.length >= MIN_WORD);
-const candidates = fs.readFileSync(new URL('./candidates.txt', import.meta.url), 'utf8').split(/\s+/).filter(Boolean);
+const read = (path) => fs.readFileSync(path, 'utf8');
+const tokens = (path) => read(path).split(/\s+/).filter(Boolean);
+
+const scrabble = new Set(read(wordListPath).split('\n'));
+const frequent = read(new URL('../node_modules/most-common-words-by-language/build/resources/english.txt', import.meta.url))
+  .split('\n')
+  .map((w) => w.trim().toLowerCase())
+  .filter((w) => /^[a-z]+$/.test(w));
+// Plain text on purpose: the file is parsed for its quoted words, never executed.
+const popular = new Set(
+  [...read(new URL('../node_modules/popular-english-words/words.js', import.meta.url)).matchAll(/'([a-z]+)'/g)]
+    .slice(0, POPULAR_LIMIT)
+    .map((m) => m[1]),
+);
+const shortWords = new Set(tokens(new URL('./short-words.txt', import.meta.url)));
+const excluded = new Set(tokens(new URL('./exclude.txt', import.meta.url)));
+const candidates = tokens(new URL('./candidates.txt', import.meta.url));
+
+const bases = new Set([
+  ...[...shortWords].filter((w) => scrabble.has(w)),
+  ...frequent.filter((w) => w.length >= 4 && scrabble.has(w) && !excluded.has(w)),
+]);
+
+const VOWELS = 'aeiou';
+const inflections = (base) => {
+  const forms = [`${base}s`, `${base}ed`, `${base}ing`, `${base}er`, `${base}est`, `${base}ly`];
+  const last = base.at(-1);
+  const beforeLast = base.at(-2) ?? '';
+  if (/(s|x|z|ch|sh)$/.test(base)) forms.push(`${base}es`);
+  if (last === 'e') forms.push(`${base}d`, `${base}r`, `${base}st`, `${base.slice(0, -1)}ing`);
+  if (last === 'y' && !VOWELS.includes(beforeLast)) {
+    const stem = base.slice(0, -1);
+    forms.push(`${stem}ies`, `${stem}ied`, `${stem}ier`, `${stem}iest`, `${stem}ily`);
+  }
+  if (!VOWELS.includes(last) && VOWELS.includes(beforeLast) && !VOWELS.includes(base.at(-3) ?? 'a')) {
+    forms.push(`${base}${last}ed`, `${base}${last}ing`, `${base}${last}er`, `${base}${last}est`);
+  }
+  return forms;
+};
+
+const common = new Set(bases);
+for (const base of bases) {
+  for (const form of inflections(base)) {
+    if (scrabble.has(form) && popular.has(form) && !excluded.has(form)) common.add(form);
+  }
+}
+const dictionary = [...common].filter((w) => w.length >= MIN_WORD);
 
 const countLetters = (word) => {
   const counts = {};
@@ -28,7 +82,7 @@ const subWordsOf = (big) => {
 const bigWords = [];
 const valid = new Set();
 for (const word of [...new Set(candidates)].sort()) {
-  if (word.length < 7 || word.length > 9 || EXCLUDE.has(word)) continue;
+  if (word.length < 7 || word.length > 9 || EXCLUDE_BIG.has(word)) continue;
   const subs = subWordsOf(word);
   if (subs.length < MIN_SUBWORDS) continue;
   bigWords.push(word);
