@@ -53,3 +53,22 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
   });
 });
+
+describe('App with the big word "traveler"', () => {
+  it('accepts "rare" and "tree" and warns about non-English input', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    const input = screen.getByRole('textbox', { name: 'Your word' });
+
+    await user.type(input, 'rare{Enter}');
+    await user.type(input, 'Tree{Enter}');
+    expect(screen.queryByRole('alert')).toHaveTextContent('');
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('rare');
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('tree');
+
+    await user.type(input, 'кфкє');
+    expect(screen.getByRole('alert')).toHaveTextContent(/English letters only/i);
+  });
+});

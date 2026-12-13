@@ -41,6 +41,16 @@ describe('useGame', () => {
     expect(result.current.words).toEqual(['tea']);
   });
 
+  it('tells the player when characters other than a-z were typed', () => {
+    const { result } = renderHook(() => useGame(options));
+    act(() => result.current.start());
+    act(() => result.current.handleChange(change('кфкє')));
+    expect(result.current.input).toBe('');
+    expect(result.current.error).toBe('non-english');
+    act(() => result.current.handleChange(change('r')));
+    expect(result.current.error).toBeNull();
+  });
+
   it('ignores an empty submit', () => {
     const { result } = renderHook(() => useGame(options));
     act(() => result.current.start());

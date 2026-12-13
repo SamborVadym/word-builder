@@ -46,6 +46,11 @@ describe('gameReducer', () => {
     expect(gameReducer(playing, { type: 'clearError' })).toBe(playing);
   });
 
+  it('flags non-English characters only while playing', () => {
+    expect(gameReducer(playing, { type: 'badCharacters' }).error).toBe('non-english');
+    expect(gameReducer(initialGameState, { type: 'badCharacters' })).toBe(initialGameState);
+  });
+
   it('finishes only a running game', () => {
     expect(gameReducer(playing, { type: 'finish' }).phase).toBe('finished');
     expect(gameReducer(initialGameState, { type: 'finish' })).toBe(initialGameState);

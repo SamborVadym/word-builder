@@ -13,6 +13,7 @@ export type GameState = {
 export type GameAction =
   | { type: 'start'; bigWord: string }
   | { type: 'submit'; word: string; dictionary: ReadonlySet<string> }
+  | { type: 'badCharacters' }
   | { type: 'clearError' }
   | { type: 'finish' }
   | { type: 'reset' };
@@ -34,6 +35,8 @@ export const gameReducer = (state: GameState, action: GameAction): GameState => 
       if (!result.ok) return { ...state, error: result.error };
       return { ...state, words: [action.word, ...state.words], error: null };
     }
+    case 'badCharacters':
+      return state.phase === 'playing' ? { ...state, error: 'non-english' } : state;
     case 'clearError':
       return state.error === null ? state : { ...state, error: null };
     case 'finish':

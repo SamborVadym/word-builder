@@ -25,10 +25,14 @@ describe('validateWord', () => {
 });
 
 describe('errorMessage', () => {
-  it.each<ValidationError>(['too-short', 'is-big-word', 'bad-letters', 'duplicate', 'not-a-word'])(
-    'has a message for %s',
-    (error) => {
-      expect(errorMessage(error).length).toBeGreaterThan(0);
-    },
-  );
+  it.each<ValidationError>([
+    'too-short',
+    'is-big-word',
+    'bad-letters',
+    'duplicate',
+    'not-a-word',
+    'non-english',
+  ])('has a message for %s', (error) => {
+    expect(errorMessage(error).length).toBeGreaterThan(0);
+  });
 });

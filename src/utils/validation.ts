@@ -6,7 +6,8 @@ export type ValidationError =
   | 'is-big-word'
   | 'bad-letters'
   | 'duplicate'
-  | 'not-a-word';
+  | 'not-a-word'
+  | 'non-english';
 
 export type ValidationResult = { ok: true } | { ok: false; error: ValidationError };
 
@@ -39,5 +40,7 @@ export const errorMessage = (error: ValidationError): string => {
       return 'You already found that word';
     case 'not-a-word':
       return 'Not in the dictionary';
+    case 'non-english':
+      return 'English letters only (a-z). Check your keyboard layout';
   }
 };

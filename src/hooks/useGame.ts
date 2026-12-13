@@ -37,8 +37,11 @@ export const useGame = ({
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setInput(sanitizeInput(event.target.value));
-    dispatch({ type: 'clearError' });
+    const raw = event.target.value;
+    const cleaned = sanitizeInput(raw);
+    setInput(cleaned);
+    // Anything but a-z is dropped; tell the player instead of silently ignoring the key (e.g. Ukrainian layout).
+    dispatch({ type: cleaned.length < raw.length ? 'badCharacters' : 'clearError' });
   };
 
   const handleSubmit = (event: FormEvent) => {
