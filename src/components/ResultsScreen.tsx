@@ -7,6 +7,7 @@ type Props = {
   bigWord: string;
   words: readonly string[];
   possible: readonly string[];
+  goal: number;
   showAll: boolean;
   onToggleShowAll: () => void;
   onPlayAgain: () => void;
@@ -15,7 +16,7 @@ type Props = {
 const buttonClass =
   'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
 
-export const ResultsScreen = ({ bigWord, words, possible, showAll, onToggleShowAll, onPlayAgain }: Props) => {
+export const ResultsScreen = ({ bigWord, words, possible, goal, showAll, onToggleShowAll, onPlayAgain }: Props) => {
   const longest = longestWord(words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
@@ -27,7 +28,10 @@ export const ResultsScreen = ({ bigWord, words, possible, showAll, onToggleShowA
         {words.length}
       </p>
       <p className="text-slate-300">
-        {words.length === 1 ? 'word found' : 'words found'} of {possible.length} possible
+        {words.length === 1 ? 'word found' : 'words found'}
+      </p>
+      <p className={words.length >= goal ? 'text-emerald-400' : 'text-slate-400'}>
+        {words.length >= goal ? `Goal reached (${goal})!` : `Goal: ${goal}`} · {possible.length} possible in total
       </p>
       {longest !== null && (
         <p className="text-slate-400">

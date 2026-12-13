@@ -15,8 +15,8 @@ import wordListPath from 'word-list';
 
 const MIN_WORD = 3;
 const MIN_SUBWORDS = 25;
+const MIN_BIG_LENGTH = 15; // Vadym: big words are 15+ letters
 const POPULAR_LIMIT = 50000;
-const EXCLUDE_BIG = new Set(['flavours', 'organise']); // British spellings
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const tokens = (path) => read(path).split(/\s+/).filter(Boolean);
@@ -93,7 +93,8 @@ const subWordsOf = (big) => {
 const bigWords = [];
 const valid = new Set();
 for (const word of [...new Set(candidates)].sort()) {
-  if (word.length < 7 || word.length > 9 || EXCLUDE_BIG.has(word)) continue;
+  if (word.length < MIN_BIG_LENGTH) throw new Error(`Big word too short: ${word}`);
+  if (!scrabble.has(word)) throw new Error(`Big word is not in the word list: ${word}`);
   const subs = subWordsOf(word);
   if (subs.length < MIN_SUBWORDS) continue;
   bigWords.push(word);

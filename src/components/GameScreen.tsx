@@ -11,7 +11,7 @@ type Props = {
   error: ValidationError | null;
   remaining: number;
   checking: boolean;
-  possibleCount: number;
+  goal: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (event: FormEvent) => void;
 };
@@ -25,7 +25,7 @@ export const GameScreen = ({
   error,
   remaining,
   checking,
-  possibleCount,
+  goal,
   onChange,
   onSubmit,
 }: Props) => {
@@ -39,7 +39,11 @@ export const GameScreen = ({
     <section className="flex flex-col items-center gap-6">
       <div className="flex w-full items-center justify-between text-lg">
         <span className="text-slate-300">
-          Words: <strong className="text-emerald-400">{words.length}</strong> of {possibleCount} possible
+          Words: <strong className="text-emerald-400">{words.length}</strong>
+          <span data-reached={words.length >= goal} className={words.length >= goal ? 'text-emerald-400' : 'text-slate-400'}>
+            {' · '}Goal: {goal}
+            {words.length >= goal ? ' ✓' : ''}
+          </span>
         </span>
         <span
           role="timer"

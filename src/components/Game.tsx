@@ -17,7 +17,7 @@ export const Game = ({ dictionary }: Props) => {
         error={game.error}
         remaining={game.remaining}
         checking={game.checking}
-        possibleCount={game.possibleCount}
+        goal={game.goal}
         onChange={game.handleChange}
         onSubmit={game.handleSubmit}
       />
@@ -29,6 +29,7 @@ export const Game = ({ dictionary }: Props) => {
         bigWord={game.bigWord}
         words={game.words}
         possible={game.possible}
+        goal={game.goal}
         showAll={game.showAll}
         onToggleShowAll={game.toggleShowAll}
         onPlayAgain={game.reset}
