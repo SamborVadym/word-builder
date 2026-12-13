@@ -1,4 +1,5 @@
 import { MIN_WORD_LENGTH } from './config';
+import { isPlainInflection } from './inflections';
 import { canBuild } from './letters';
 
 export type ValidationError =
@@ -7,6 +8,7 @@ export type ValidationError =
   | 'bad-letters'
   | 'duplicate'
   | 'not-a-word'
+  | 'inflected'
   | 'non-english'
   | 'check-failed';
 
@@ -25,7 +27,10 @@ export const validateWord = ({ word, bigWord, found, dictionary }: ValidateArgs)
   if (word === bigWord) return { ok: false, error: 'is-big-word' };
   if (!canBuild(word, bigWord)) return { ok: false, error: 'bad-letters' };
   if (found.includes(word)) return { ok: false, error: 'duplicate' };
-  if (!dictionary.has(word)) return { ok: false, error: 'not-a-word' };
+  if (!dictionary.has(word)) {
+    // A plural (+s) or past tense (+ed) of a listed word is not a new word, and never goes to the online check.
+    return { ok: false, error: isPlainInflection(word, dictionary) ? 'inflected' : 'not-a-word' };
+  }
   return { ok: true };
 };
 
@@ -41,6 +46,8 @@ export const errorMessage = (error: ValidationError): string => {
       return 'You already found that word';
     case 'not-a-word':
       return 'Not in the dictionary';
+    case 'inflected':
+      return "Plurals (+s) and past tenses (+ed) don't count, only the base word";
     case 'check-failed':
       return "Couldn't check this word online, so it wasn't counted";
     case 'non-english':

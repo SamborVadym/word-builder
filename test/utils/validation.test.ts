@@ -24,6 +24,25 @@ describe('validateWord', () => {
   });
 });
 
+describe('validateWord and plain inflections', () => {
+  const words = new Set(['tea', 'heart', 'hate', 'hat', 'earth', 'seat', 'see', 'seed']);
+  const args = { bigWord: 'hateseatedteas', found: [] as string[], dictionary: words };
+
+  it('rejects a plural made by adding s', () => {
+    expect(validateWord({ ...args, word: 'teas' })).toEqual({ ok: false, error: 'inflected' });
+  });
+  it('rejects a past tense made by adding ed or d', () => {
+    expect(validateWord({ ...args, word: 'hated' })).toEqual({ ok: false, error: 'inflected' });
+    expect(validateWord({ ...args, word: 'seated' })).toEqual({ ok: false, error: 'inflected' });
+  });
+  it('still accepts words that are on the list, even if they look inflected', () => {
+    expect(validateWord({ ...args, word: 'seed' })).toEqual({ ok: true });
+  });
+  it('still says "not a word" when the shorter word is not on the list', () => {
+    expect(validateWord({ ...args, word: 'hast' })).toEqual({ ok: false, error: 'not-a-word' });
+  });
+});
+
 describe('errorMessage', () => {
   it.each<ValidationError>([
     'too-short',
@@ -33,6 +52,7 @@ describe('errorMessage', () => {
     'not-a-word',
     'non-english',
     'check-failed',
+    'inflected',
   ])('has a message for %s', (error) => {
     expect(errorMessage(error).length).toBeGreaterThan(0);
   });
