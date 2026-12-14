@@ -11,9 +11,20 @@ describe('SettingsButton', () => {
     expect(onClick).toHaveBeenCalled();
   });
 
+  it('shows that settings are open, and offers to close them', () => {
+    const { rerender } = render(<SettingsButton disabled={false} open onClick={jest.fn()} />);
+    const button = screen.getByRole('button', { name: 'Settings' });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button).toHaveAttribute('title', 'Close settings');
+    rerender(<SettingsButton disabled={false} onClick={jest.fn()} />);
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    expect(button).toHaveAttribute('title', 'Settings');
+  });
+
   it('is disabled while a round is running', () => {
     render(<SettingsButton disabled onClick={jest.fn()} />);
     expect(screen.getByRole('button', { name: 'Settings' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('title', 'Finish the round to change settings');
   });
 });
 

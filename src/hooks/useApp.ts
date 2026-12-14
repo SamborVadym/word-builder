@@ -16,7 +16,8 @@ export const useApp = () => {
     page,
     playing,
     onPlayingChange: setPlaying,
-    openSettings: () => setPage('settings'),
     closeSettings: () => setPage('game'),
+    /** The gear opens settings, and closes them when they are open. */
+    toggleSettings: () => setPage((current) => (current === 'settings' ? 'game' : 'settings')),
   };
 };
