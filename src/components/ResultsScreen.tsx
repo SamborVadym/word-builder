@@ -1,6 +1,4 @@
 import { useFocusOnMount } from '../hooks/useFocusOnMount';
-import { useShare } from '../hooks/useShare';
-import { shareText } from '../utils/share';
 import { longestWord, sortForResults } from '../utils/game';
 import { encouragement } from '../utils/encouragement';
 import { resultWords, totalWords } from '../utils/possible';
@@ -10,6 +8,7 @@ import type { Stats } from '../types/stats';
 import { missedWords } from '../utils/missed';
 import { AllWordsList } from './AllWordsList';
 import { DefinitionHint } from './DefinitionHint';
+import { ShareControls } from './ShareControls';
 import { StatsPanel } from './StatsPanel';
 import { MissedWords } from './MissedWords';
 import { WordList } from './WordList';
@@ -44,9 +43,6 @@ export const ResultsScreen = ({
   onPlayAgain,
 }: Props) => {
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
-  const share = useShare(
-    shareText({ bigWord, found: words.length, total: totalWords(possible, words), dailyStreak: daily?.streak ?? null }),
-  );
   // Leaving at once with nothing found is not worth sharing.
   const canShare = !(endedEarly && words.length === 0);
   const longest = longestWord(words);
@@ -103,17 +99,15 @@ export const ResultsScreen = ({
           </button>
         )}
         {canShare && (
-          <button type="button" onClick={() => void share.onShare()} className={`${buttonClass} btn-secondary`}>
-            Share
-          </button>
+          <ShareControls
+            content={{ bigWord, found: words.length, total: totalWords(possible, words), dailyStreak: daily?.streak ?? null }}
+            buttonClass={buttonClass}
+          />
         )}
         <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
           Play again
         </button>
       </div>
-      <output className="min-h-6 text-slate-300">
-        {share.status === 'copied' ? 'Copied!' : share.status === 'failed' ? "Couldn't share. Copy the result by hand." : ''}
-      </output>
       {revealAnswers && !showAll && <MissedWords words={missed.words} more={missed.more} />}
     </section>
   );

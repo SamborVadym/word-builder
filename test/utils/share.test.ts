@@ -1,4 +1,4 @@
-import { SHARE_URL, shareResult, shareText } from '../../src/utils/share';
+import { copyText, prefersShareSheet, SHARE_URL, shareLinks, shareMessage, shareResult, shareText } from '../../src/utils/share';
 
 describe('shareText', () => {
   it('says the word, the score and where to play', () => {
@@ -56,5 +56,65 @@ describe('shareResult', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     expect(await shareResult('hi')).toBe('copied');
     Reflect.deleteProperty(navigator, 'clipboard');
+  });
+});
+
+describe('shareMessage and shareLinks', () => {
+  const content = { bigWord: 'trouble', found: 9, total: 38 };
+
+  it('leaves the link out of the message, for networks that take it separately', () => {
+    expect(shareMessage(content)).not.toContain('http');
+    expect(shareText(content)).toBe(`${shareMessage(content)}\nTry it: ${SHARE_URL}`);
+  });
+
+  it('builds a direct link for each network, with the text and the site address encoded', () => {
+    const links = Object.fromEntries(shareLinks({ ...content, dailyStreak: 2 }).map((link) => [link.id, link]));
+    expect(Object.keys(links)).toEqual(['telegram', 'whatsapp', 'viber', 'x', 'facebook', 'reddit']);
+    const url = encodeURIComponent(SHARE_URL);
+    expect(links['telegram']?.href).toBe(`https://t.me/share/url?url=${url}&text=${encodeURIComponent(shareMessage({ ...content, dailyStreak: 2 }))}`);
+    expect(links['whatsapp']?.href).toBe(`https://wa.me/?text=${encodeURIComponent(shareText({ ...content, dailyStreak: 2 }))}`);
+    expect(links['viber']?.href).toMatch(/^viber:\/\/forward\?text=/);
+    expect(links['x']?.href).toContain(`https://x.com/intent/post?text=`);
+    expect(links['x']?.href).toContain(`&url=${url}`);
+    expect(links['facebook']?.href).toBe(`https://www.facebook.com/sharer/sharer.php?u=${url}`);
+    expect(links['reddit']?.href).toBe(`https://www.reddit.com/submit?url=${url}&title=${encodeURIComponent('I found 9 of 38 words in Word Builder')}`);
+  });
+
+  it('opens web pages in a new tab and hands the app link over', () => {
+    expect(shareLinks(content).map((link) => [link.id, link.newTab])).toEqual([
+      ['telegram', true],
+      ['whatsapp', true],
+      ['viber', false],
+      ['x', true],
+      ['facebook', true],
+      ['reddit', true],
+    ]);
+  });
+
+  it('never carries anything but the big word, the score and the link', () => {
+    for (const link of shareLinks(content)) expect(decodeURIComponent(link.href)).not.toMatch(/missed/i);
+  });
+});
+
+describe('prefersShareSheet', () => {
+  const share = () => Promise.resolve();
+  it('is for touch devices that have a share sheet', () => {
+    expect(prefersShareSheet({ share }, true)).toBe(true);
+    expect(prefersShareSheet({ share }, false)).toBe(false);
+    expect(prefersShareSheet({}, true)).toBe(false);
+  });
+
+  it('looks at the browser by default', () => {
+    expect(prefersShareSheet()).toBe(false); // jsdom: no touch, no share sheet
+  });
+});
+
+describe('copyText', () => {
+  it('copies, and says when it cannot', async () => {
+    const writeText = jest.fn(() => Promise.resolve());
+    expect(await copyText('a', { clipboard: { writeText } })).toBe('copied');
+    expect(writeText).toHaveBeenCalledWith('a');
+    expect(await copyText('a', {})).toBe('failed');
+    expect(await copyText('a', { clipboard: { writeText: () => Promise.reject(new Error('no')) } })).toBe('failed');
   });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EndGameButton } from '../../src/components/EndGameButton';
 import { GameScreen } from '../../src/components/GameScreen';
@@ -134,23 +134,102 @@ describe('ResultsScreen', () => {
   describe('Share', () => {
     const renderResults = (extra: Partial<Parameters<typeof ResultsScreen>[0]> = {}) =>
       render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} {...extra} />);
-
-    it('copies the result and says so', async () => {
-      const writeText = jest.fn(() => Promise.resolve());
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-      renderResults({ daily: { streak: 3, playedToday: true, calendar: [] } });
-      await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('I found 2 of 10 words!'));
-      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Daily word, 3 day streak 🔥'));
-      expect(writeText).not.toHaveBeenCalledWith(expect.stringContaining('cheat'));
-      expect(await screen.findByText('Copied!')).toBeInTheDocument();
+    const originalMatchMedia = window.matchMedia;
+    afterEach(() => {
       Reflect.deleteProperty(navigator, 'clipboard');
+      Reflect.deleteProperty(navigator, 'share');
+      window.matchMedia = originalMatchMedia;
     });
 
-    it('says when nothing could be shared', async () => {
-      renderResults();
-      await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-      expect(await screen.findByText(/Couldn't share/)).toBeInTheDocument();
+    describe('on a computer', () => {
+      it('opens a menu with a link for each network, opening in a new tab', async () => {
+        renderResults({ daily: { streak: 3, playedToday: true, calendar: [] } });
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        const dialog = screen.getByRole('dialog', { name: 'Share your result' });
+        for (const name of ['Telegram', 'WhatsApp', 'X', 'Facebook', 'Reddit']) {
+          const link = within(dialog).getByRole('link', { name });
+          expect(link).toHaveAttribute('target', '_blank');
+          expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        }
+        expect(within(dialog).getByRole('link', { name: 'Viber' })).not.toHaveAttribute('target');
+        const href = within(dialog).getByRole('link', { name: 'WhatsApp' }).getAttribute('href') as string;
+        expect(decodeURIComponent(href)).toContain('I found 2 of 10 words!');
+        expect(decodeURIComponent(href)).toContain('Daily word, 3 day streak 🔥');
+        expect(decodeURIComponent(href)).not.toContain('cheat');
+        expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
+        expect(screen.queryByRole('button', { name: 'Other ways to share' })).not.toBeInTheDocument();
+      });
+
+      it('closes with Close, Esc, and after following a link', async () => {
+        renderResults();
+        const share = screen.getByRole('button', { name: 'Share' });
+        await userEvent.click(share);
+        await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        expect(share).toHaveFocus();
+        await userEvent.click(share);
+        await userEvent.keyboard('{Escape}');
+        fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await userEvent.click(share);
+        screen.getByRole('link', { name: 'Reddit' }).addEventListener('click', (event) => event.preventDefault());
+        await userEvent.click(screen.getByRole('link', { name: 'Reddit' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+
+      it('copies the text and says so', async () => {
+        const writeText = jest.fn(() => Promise.resolve());
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Copy text' }));
+        expect(writeText).toHaveBeenCalledWith(expect.stringContaining('I found 2 of 10 words!'));
+        expect(await screen.findByText('Copied!')).toBeInTheDocument();
+      });
+
+      it('says when the picture or the copy cannot be made here', async () => {
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Share as image' }));
+        expect(await screen.findByText("Couldn't do that on this device.")).toBeInTheDocument(); // jsdom has no canvas
+      });
+    });
+
+    describe('on a phone', () => {
+      beforeEach(() => {
+        window.matchMedia = ((query: string) => ({ matches: query.includes('coarse') })) as unknown as typeof window.matchMedia;
+      });
+
+      it('opens the share sheet from the main button', async () => {
+        const share = jest.fn(() => Promise.resolve());
+        Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        expect(share).toHaveBeenCalledWith({ title: 'Word Builder', text: expect.stringContaining('I found 2 of 10 words!') });
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+
+      it('keeps the networks one tap away', async () => {
+        Object.defineProperty(navigator, 'share', { value: jest.fn(() => Promise.resolve()), configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Other ways to share' }));
+        expect(screen.getByRole('link', { name: 'Telegram' })).toBeInTheDocument();
+      });
+
+      it('says when the sheet and the clipboard both fail', async () => {
+        Object.defineProperty(navigator, 'share', { value: () => Promise.reject(new Error('NotAllowedError')), configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        expect(await screen.findByText(/Couldn't share/)).toBeInTheDocument();
+      });
+
+      it('says "Copied!" when the sheet is broken but the clipboard works', async () => {
+        Object.defineProperty(navigator, 'share', { value: () => Promise.reject(new Error('NotAllowedError')), configurable: true });
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        expect(await screen.findByText('Copied!')).toBeInTheDocument();
+      });
     });
 
     it('is offered after a timeout with no words, but not after leaving early with none', () => {
