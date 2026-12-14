@@ -27,8 +27,10 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
     durationMinutes: durationSeconds / 60,
     minWordLength: game.minLength,
   });
-  const daily = useDailyStreak({ finished: game.phase === 'finished', daily: game.daily });
-  const stats = useStats({ finished: game.phase === 'finished', score: game.words.length });
+  // Leaving at once, with no words, is not a played round: it counts for neither the streak nor the stats.
+  const counted = game.phase === 'finished' && !(game.endedEarly && game.words.length === 0);
+  const daily = useDailyStreak({ finished: counted, dailyDate: game.dailyDate });
+  const stats = useStats({ finished: counted, score: game.words.length });
   const playing = game.phase === 'playing';
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         words={game.words}
         possible={game.possible}
         best={best}
-        daily={game.daily ? daily : null}
+        daily={game.daily && counted ? daily : null}
         endedEarly={game.endedEarly}
         stats={stats}
         showAll={game.showAll}
