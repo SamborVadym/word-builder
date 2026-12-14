@@ -29,7 +29,7 @@ export const shareLinks = (content: ShareContent): ShareLink[] => {
     { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${full}`, newTab: true },
     { id: 'viber', label: 'Viber', href: `viber://forward?text=${full}`, newTab: false },
     { id: 'x', label: 'X', href: `https://x.com/intent/post?text=${message}&url=${url}`, newTab: true },
-    { id: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}`, newTab: true },
+    { id: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}`, newTab: true, pasteText: true },
     { id: 'reddit', label: 'Reddit', href: `https://www.reddit.com/submit?url=${url}&title=${title}`, newTab: true },
   ];
 };

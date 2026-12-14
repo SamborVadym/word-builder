@@ -146,7 +146,7 @@ describe('ResultsScreen', () => {
         renderResults({ daily: { streak: 3, playedToday: true, calendar: [] } });
         await userEvent.click(screen.getByRole('button', { name: 'Share' }));
         const dialog = screen.getByRole('dialog', { name: 'Share your result' });
-        for (const name of ['Telegram', 'WhatsApp', 'X', 'Facebook', 'Reddit']) {
+        for (const name of ['Telegram', 'WhatsApp', 'X', /^Facebook/, 'Reddit']) {
           const link = within(dialog).getByRole('link', { name });
           expect(link).toHaveAttribute('target', '_blank');
           expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -175,6 +175,41 @@ describe('ResultsScreen', () => {
         screen.getByRole('link', { name: 'Reddit' }).addEventListener('click', (event) => event.preventDefault());
         await userEvent.click(screen.getByRole('link', { name: 'Reddit' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+
+      it('copies the result first when Facebook is chosen, and tells the player to paste it', async () => {
+        const writeText = jest.fn(() => Promise.resolve());
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        const facebook = screen.getByRole('link', { name: /^Facebook/ });
+        facebook.addEventListener('click', (event) => event.preventDefault());
+        expect(facebook).toHaveTextContent('paste needed');
+        await userEvent.click(facebook);
+        expect(writeText).toHaveBeenCalledWith(expect.stringContaining('I found 2 of 10 words!'));
+        expect(await screen.findByText('Result copied. Paste it into your post.')).toBeInTheDocument();
+        expect(screen.getByRole('dialog')).toBeInTheDocument(); // stays open so the hint can be read
+        expect(screen.getByText(/Facebook only takes the link/)).toBeInTheDocument();
+      });
+
+      it('still opens Facebook and says so when the copy does not work', async () => {
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        const facebook = screen.getByRole('link', { name: /^Facebook/ });
+        facebook.addEventListener('click', (event) => event.preventDefault());
+        await userEvent.click(facebook);
+        expect(await screen.findByText(/Couldn't copy the result/)).toBeInTheDocument();
+      });
+
+      it('does not copy anything for the other networks', async () => {
+        const writeText = jest.fn(() => Promise.resolve());
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+        const telegram = screen.getByRole('link', { name: 'Telegram' });
+        telegram.addEventListener('click', (event) => event.preventDefault());
+        await userEvent.click(telegram);
+        expect(writeText).not.toHaveBeenCalled();
       });
 
       it('copies the text and says so', async () => {
