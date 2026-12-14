@@ -146,7 +146,7 @@ describe('ResultsScreen', () => {
         renderResults({ daily: { streak: 3, playedToday: true, calendar: [] } });
         await userEvent.click(screen.getByRole('button', { name: 'Share' }));
         const dialog = screen.getByRole('dialog', { name: 'Share your result' });
-        for (const name of ['Telegram', 'WhatsApp', 'X', /^Facebook/, 'Reddit']) {
+        for (const name of ['Telegram', 'WhatsApp', 'X', 'Facebook', 'Reddit']) {
           const link = within(dialog).getByRole('link', { name });
           expect(link).toHaveAttribute('target', '_blank');
           expect(link).toHaveAttribute('rel', 'noopener noreferrer');
@@ -160,7 +160,7 @@ describe('ResultsScreen', () => {
         expect(screen.queryByRole('button', { name: 'Other ways to share' })).not.toBeInTheDocument();
       });
 
-      it('closes with Close, Esc, and after following a link', async () => {
+      it('closes with Close and with Esc', async () => {
         renderResults();
         const share = screen.getByRole('button', { name: 'Share' });
         await userEvent.click(share);
@@ -171,45 +171,46 @@ describe('ResultsScreen', () => {
         await userEvent.keyboard('{Escape}');
         fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-        await userEvent.click(share);
-        screen.getByRole('link', { name: 'Reddit' }).addEventListener('click', (event) => event.preventDefault());
-        await userEvent.click(screen.getByRole('link', { name: 'Reddit' }));
-        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       });
 
-      it('copies the result first when Facebook is chosen, and tells the player to paste it', async () => {
-        const writeText = jest.fn(() => Promise.resolve());
-        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-        renderResults();
-        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-        const facebook = screen.getByRole('link', { name: /^Facebook/ });
-        facebook.addEventListener('click', (event) => event.preventDefault());
-        expect(facebook).toHaveTextContent('paste needed');
-        await userEvent.click(facebook);
-        expect(writeText).toHaveBeenCalledWith(expect.stringContaining('I found 2 of 10 words!'));
-        expect(await screen.findByText('Result copied. Paste it into your post.')).toBeInTheDocument();
-        expect(screen.getByRole('dialog')).toBeInTheDocument(); // stays open so the hint can be read
-        expect(screen.getByText(/Facebook only takes the link/)).toBeInTheDocument();
-      });
+      describe('every network button', () => {
+        const tab = () => ({ close: jest.fn(), opener: {} as unknown, location: { href: '' } });
+        afterEach(() => jest.restoreAllMocks());
 
-      it('still opens Facebook and says so when the copy does not work', async () => {
-        renderResults();
-        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-        const facebook = screen.getByRole('link', { name: /^Facebook/ });
-        facebook.addEventListener('click', (event) => event.preventDefault());
-        await userEvent.click(facebook);
-        expect(await screen.findByText(/Couldn't copy the result/)).toBeInTheDocument();
-      });
+        it.each(['Telegram', 'WhatsApp', 'X', 'Facebook', 'Reddit'])('%s: copies the result, opens the network, and says to paste', async (name) => {
+          const writeText = jest.fn(() => Promise.resolve());
+          Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+          const opened = tab();
+          const open = jest.spyOn(window, 'open').mockReturnValue(opened as unknown as Window);
+          renderResults();
+          await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+          const link = screen.getByRole('link', { name });
+          await userEvent.click(link);
+          expect(writeText).toHaveBeenCalledWith(expect.stringContaining('I found 2 of 10 words!'));
+          expect(open).toHaveBeenCalledWith('about:blank', '_blank');
+          expect(opened.location.href).toBe(link.getAttribute('href'));
+          expect(await screen.findByText('Result copied. Paste it into your post with Cmd+V (Ctrl+V on Windows).')).toBeInTheDocument();
+          expect(screen.getByRole('dialog')).toBeInTheDocument(); // stays open so the note can be read
+        });
 
-      it('does not copy anything for the other networks', async () => {
-        const writeText = jest.fn(() => Promise.resolve());
-        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-        renderResults();
-        await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-        const telegram = screen.getByRole('link', { name: 'Telegram' });
-        telegram.addEventListener('click', (event) => event.preventDefault());
-        await userEvent.click(telegram);
-        expect(writeText).not.toHaveBeenCalled();
+        it.each(['Telegram', 'Facebook'])('%s: opens nothing when the copy does not work, and points to "Copy text"', async (name) => {
+          const opened = tab();
+          jest.spyOn(window, 'open').mockReturnValue(opened as unknown as Window); // jsdom has no clipboard
+          renderResults();
+          await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+          await userEvent.click(screen.getByRole('link', { name }));
+          expect(await screen.findByText(/Couldn't copy the result, so nothing was opened. Use "Copy text"/)).toBeInTheDocument();
+          expect(opened.close).toHaveBeenCalled();
+          expect(opened.location.href).toBe('');
+        });
+
+        it('says so when the browser blocks the new tab', async () => {
+          jest.spyOn(window, 'open').mockReturnValue(null);
+          renderResults();
+          await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+          await userEvent.click(screen.getByRole('link', { name: 'Reddit' }));
+          expect(await screen.findByText(/blocked the new tab/)).toBeInTheDocument();
+        });
       });
 
       it('copies the text and says so', async () => {

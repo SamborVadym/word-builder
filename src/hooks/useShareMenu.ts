@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ShareContent, ShareLink } from '../types/share';
-import { copyText, prefersShareSheet, shareLinks, shareResult, shareText } from '../utils/share';
+import { copyText, copyThenOpen, prefersShareSheet, shareLinks, shareResult, shareText } from '../utils/share';
 import { renderCard, saveCard, shareCard } from '../utils/shareCard';
 import { useShare } from './useShare';
 
@@ -19,7 +19,7 @@ export const useShareMenu = (content: ShareContent) => {
   const picture = useRef<Promise<Blob> | null>(null);
   const image = useShare(() => shareCard(content, { render: () => picture.current ?? renderCard(content) }));
   const save = useShare(() => saveCard(content, { render: () => picture.current ?? renderCard(content) }));
-  const paste = useShare(() => copyText(text));
+  const link = useShare();
 
   const openMenu = () => {
     picture.current = renderCard(content);
@@ -33,15 +33,14 @@ export const useShareMenu = (content: ShareContent) => {
     openMenu,
     closeMenu: () => setOpen(false),
     /**
-     * A click on a network link. Most links just open the network's page and close the menu (after the click has been
-     * handled, so the link is still there when the browser follows it). A network that takes only the link (Facebook)
-     * gets the result text on the clipboard first and the menu stays open with a hint to paste it.
+     * A click on a network link: one flow for every network (`copyThenOpen`). The text is copied first, the network opens
+     * only if that worked, and the menu stays open so the note ("Result copied. Paste it ...") can be read.
      */
-    followLink: ({ pasteText }: ShareLink) => {
-      if (pasteText === true) void paste.run();
-      else setTimeout(() => setOpen(false), 0);
+    followLink: ({ href, newTab }: ShareLink, event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      void link.run(() => copyThenOpen(href, newTab, text));
     },
-    pasteStatus: paste.status,
+    linkStatus: link.status,
     /** The main button: the share sheet on a phone, the menu elsewhere. */
     onShare: () => (sheet ? void native.run() : openMenu()),
     links: shareLinks(content),

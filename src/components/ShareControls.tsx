@@ -22,7 +22,7 @@ export const ShareControls = ({ content, buttonClass }: Props) => {
         <ShareDialog
           links={share.links}
           copyStatus={share.copyStatus}
-          pasteStatus={share.pasteStatus}
+          linkStatus={share.linkStatus}
           imageStatus={share.imageStatus}
           saveStatus={share.saveStatus}
           phone={share.sheetFirst}

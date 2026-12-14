@@ -1,8 +1,8 @@
 /** What the player gets after pressing Share: the share sheet took it, it was copied, the player closed the sheet, or nothing worked. */
-export type ShareOutcome = 'shared' | 'copied' | 'downloaded' | 'cancelled' | 'failed';
+export type ShareOutcome = 'shared' | 'copied' | 'downloaded' | 'cancelled' | 'failed' | 'blocked';
 
 /** What the Share button shows next to it. */
-export type ShareStatus = 'idle' | 'copied' | 'downloaded' | 'failed';
+export type ShareStatus = 'idle' | 'copied' | 'downloaded' | 'failed' | 'blocked';
 
 /** What a shared result says. It never includes the words the player missed. */
 export type ShareContent = {
@@ -28,8 +28,6 @@ export type ShareLink = {
   href: string;
   /** Web pages open in a new tab; an app link (viber://) hands over to the app instead. */
   newTab: boolean;
-  /** The network takes only the link, so the result text is copied first and the player pastes it into the post. */
-  pasteText?: boolean;
 };
 
 /** One thing to draw on the result card (kept as plain data so the layout can be tested without a canvas). */

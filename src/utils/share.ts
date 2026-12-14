@@ -45,7 +45,7 @@ export const shareLinks = (content: ShareContent): ShareLink[] => {
     { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${full}`, newTab: true },
     { id: 'viber', label: 'Viber', href: `viber://forward?text=${full}`, newTab: false },
     { id: 'x', label: 'X', href: `https://x.com/intent/post?text=${message}&url=${url}`, newTab: true },
-    { id: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}`, newTab: true, pasteText: true },
+    { id: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${url}`, newTab: true },
     { id: 'reddit', label: 'Reddit', href: `https://www.reddit.com/submit?url=${url}&title=${title}`, newTab: true },
   ];
 };
@@ -71,6 +71,43 @@ export const copyText = async (
 };
 
 export const isAbort = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError';
+
+type OpenDeps = {
+  open?: (url: string, target: string) => Pick<Window, 'close' | 'location' | 'opener'> | null;
+  navigate?: (href: string) => void;
+  copy?: (text: string) => Promise<ShareOutcome>;
+};
+
+/**
+ * The one flow for every network link: copy the result text first, and open the network only if that worked ("copied");
+ * a failed copy ("failed") opens nothing, so the player is sent to "Copy text" instead of ending up with an empty post.
+ * A new tab is opened at once, inside the click, while the browser still allows it, and sent to the network once the copy
+ * is done ("blocked" when the browser refuses the tab). An app link (viber://) replaces the current page instead.
+ */
+export const copyThenOpen = async (
+  href: string,
+  newTab: boolean,
+  text: string,
+  {
+    open = (url, target) => window.open(url, target),
+    navigate = (target) => window.location.assign(target),
+    copy = copyText,
+  }: OpenDeps = {},
+): Promise<ShareOutcome> => {
+  const tab = newTab ? open('about:blank', '_blank') : null;
+  if (newTab && tab === null) return 'blocked';
+  const outcome = await copy(text);
+  if (outcome !== 'copied') {
+    tab?.close();
+    return 'failed';
+  }
+  if (tab === null) navigate(href);
+  else {
+    tab.opener = null; // the network must not be able to reach back into this page
+    tab.location.href = href;
+  }
+  return 'copied';
+};
 
 /**
  * Opens the system share sheet where the browser has one (phones, some desktops); otherwise, or when the sheet can't
