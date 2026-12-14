@@ -1,3 +1,4 @@
+import { keepInputFocus } from '../utils/focus';
 import { usedTiles } from '../utils/letters';
 
 type Props = {
@@ -28,6 +29,7 @@ export const LetterTiles = ({ bigWord, input, picked = [], onTap }: Props) => {
                 aria-label={`Letter ${letter.toUpperCase()}`}
                 disabled={isUsed}
                 onClick={() => onTap(index)}
+                onMouseDown={keepInputFocus}
                 className={`btn ${tileClass(isUsed)} disabled:cursor-default disabled:opacity-100`}
               >
                 {letter}
