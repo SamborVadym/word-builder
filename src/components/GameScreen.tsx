@@ -135,6 +135,11 @@ export const GameScreen = ({
         </output>
       </form>
 
+      {/* Read out by screen readers when a word is added (the list itself is not a live region). */}
+      <output className="sr-only" data-testid="word-announcement">
+        {words[0] === undefined ? '' : `${words[0]} added. ${words.length} ${words.length === 1 ? 'word' : 'words'} found`}
+      </output>
+
       <WordList words={words} emptyText="Your words will show up here" />
 
       {end && <EndGameButton {...end} />}

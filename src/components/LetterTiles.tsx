@@ -12,7 +12,7 @@ type Props = {
 
 const tileClass = (used: boolean) =>
   `flex h-11 w-8 items-center justify-center rounded-lg text-xl font-bold uppercase sm:h-12 sm:w-10 sm:text-2xl ${
-    used ? 'bg-slate-700 text-slate-500' : 'bg-amber-400 text-slate-900'
+    used ? 'bg-slate-700 text-slate-400' : 'bg-amber-400 text-slate-900'
   }`;
 
 export const LetterTiles = ({ bigWord, input, picked = [], onTap }: Props) => {

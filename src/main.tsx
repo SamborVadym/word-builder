@@ -3,9 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './index.css';
 import { registerServiceWorker } from './utils/pwa';
+import { applySettings, loadSettings } from './utils/settings';
 import { migrateFromSession } from './utils/storage';
 
 migrateFromSession();
+// Before the first render, so a light-theme player never sees a dark flash.
+applySettings(loadSettings());
 
 const rootElement = document.getElementById('root');
 

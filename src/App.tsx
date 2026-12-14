@@ -8,7 +8,7 @@ export const App = () => {
   const { dictionary, settings } = app;
 
   return (
-    <main className="relative mx-auto flex min-h-screen max-w-3xl flex-col items-center gap-8 px-4 py-10 text-slate-100">
+    <main className="relative mx-auto flex min-h-dvh max-w-3xl flex-col items-center gap-8 pt-[max(2.5rem,calc(env(safe-area-inset-top)+1rem))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] text-slate-100">
       <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
       <h1 className="text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
       {app.page === 'settings' && (

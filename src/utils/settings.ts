@@ -41,3 +41,14 @@ export const saveSettings = (settings: Settings, storage: Storage = persistentSt
     // Storage full or blocked: the settings just won't survive a reload.
   }
 };
+
+/** The `theme-color` of the browser bar for each theme (the page background). */
+const THEME_COLORS: Readonly<Record<Settings['theme'], string>> = { dark: '#0f172a', light: '#f8fafc' };
+
+/** Puts the theme and animations switch on the page (as `data-*` on `<html>`, which the CSS reads). Safe to call before the first render. */
+export const applySettings = (settings: Settings, doc: Document = document): void => {
+  doc.documentElement.dataset['theme'] = settings.theme;
+  // Lets CSS drop button movement when the Animations switch is off.
+  doc.documentElement.dataset['animations'] = settings.animations ? 'on' : 'off';
+  doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[settings.theme]);
+};
