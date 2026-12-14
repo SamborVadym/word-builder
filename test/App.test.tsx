@@ -208,6 +208,7 @@ describe('App end game', () => {
     await user.click(screen.getByRole('button', { name: 'End game' }));
     await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
     expect(screen.getByRole('heading', { name: 'Round over!' })).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
+    // Leaving with no words isn't a played round: it is not added to the stats.
+    expect(localStorage.getItem('word-builder:stats')).toBeNull();
   });
 });

@@ -91,6 +91,30 @@ describe('useGame', () => {
       expect(result.current.words).toEqual([]);
     });
 
+    it('treats a lookup that throws as unavailable instead of waiting forever', async () => {
+      const lookup = jest.fn(() => Promise.reject(new Error('chunk failed to load')));
+      const { result } = renderHook(() => useGame({ ...options, lookup }));
+      act(() => result.current.start());
+      type(result, 'tear');
+      await waitFor(() => expect(result.current.error).toBe('check-failed'));
+      expect(result.current.checking).toBe(false);
+      expect(result.current.words).toEqual([]);
+    });
+
+    it('does not check the same word again while its first check is pending', async () => {
+      jest.useRealTimers();
+      let resolve: (value: 'found') => void = () => {};
+      const lookup = jest.fn(() => new Promise<'found'>((r) => (resolve = r)));
+      const { result } = renderHook(() => useGame({ ...options, lookup }));
+      act(() => result.current.start());
+      type(result, 'tear');
+      type(result, 'tear');
+      expect(lookup).toHaveBeenCalledTimes(1);
+      await act(async () => resolve('found'));
+      expect(result.current.words).toEqual(['tear']);
+      expect(result.current.error).toBeNull();
+    });
+
     it('never goes online for other rule violations', () => {
       const lookup = jest.fn();
       const { result } = renderHook(() => useGame({ ...options, lookup }));
@@ -116,6 +140,16 @@ describe('useGame', () => {
     expect(result.current.bigWord).toBe(word);
     act(() => result.current.start());
     expect(result.current.daily).toBe(false);
+  });
+
+  it('keeps the day the daily round was started on', () => {
+    let current = new Date(2026, 11, 14, 23, 59);
+    const { result } = renderHook(() => useGame({ ...options, now: () => current }));
+    act(() => result.current.startDaily());
+    current = new Date(2026, 11, 15, 0, 2);
+    expect(result.current.dailyDate).toBe('2026-12-14');
+    act(() => result.current.reset());
+    expect(result.current.dailyDate).toBeNull();
   });
 
   describe('tapping letter tiles', () => {

@@ -3,6 +3,7 @@ import {
   dailyStatus,
   dailyWord,
   dateKey,
+  msUntilNextDay,
   EMPTY_STREAK,
   previousDay,
   readStreak,
@@ -103,5 +104,16 @@ describe('calendar', () => {
     let streak = EMPTY_STREAK;
     for (let i = 0; i < 130; i += 1) streak = advanceStreak(streak, `2026-${String(Math.floor(i / 28) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`);
     expect(streak.days).toHaveLength(120);
+  });
+});
+
+describe('msUntilNextDay', () => {
+  it('counts to just after the next local midnight, across month ends and clock changes', () => {
+    expect(msUntilNextDay(new Date(2026, 11, 14, 23, 59, 0))).toBe(61_000);
+    expect(msUntilNextDay(new Date(2026, 0, 31, 12, 0, 0))).toBe(12 * 3600_000 + 1000);
+    // 2026-03-29 is a 23-hour day in Europe; wherever the tests run, the result is positive and under a day and a bit.
+    const ms = msUntilNextDay(new Date(2026, 2, 29, 0, 30));
+    expect(ms).toBeGreaterThan(0);
+    expect(ms).toBeLessThanOrEqual(24 * 3600_000 + 1000);
   });
 });

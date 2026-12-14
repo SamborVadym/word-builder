@@ -54,8 +54,11 @@ export const useGame = ({
   const [entry, setEntry] = useState<Entry>(EMPTY_ENTRY);
   const { input, picked } = entry;
   const [pending, setPending] = useState(0);
-  // Whether this round is the shared daily word (it counts for the streak).
-  const [daily, setDaily] = useState(false);
+  // The day (YYYY-MM-DD) of the shared daily word if this round is one, fixed when it starts: a round that runs past
+  // midnight still counts for the day it was started on.
+  const [dailyDate, setDailyDate] = useState<string | null>(null);
+  // Words being checked online right now, so a quick second submit of the same word doesn't start another check.
+  const pendingWords = useRef(new Set<string>());
 
   // Computed once per round (the big word only changes at the start).
   const possible = useMemo(() => possibleWords(state.bigWord, dictionary, state.minLength), [state.bigWord, dictionary, state.minLength]);
@@ -73,23 +76,26 @@ export const useGame = ({
       return { input: next, picked: keepPicked(state.bigWord, next, current.picked) };
     });
 
-  const begin = (bigWord: string, isDaily: boolean) => {
+  const begin = (bigWord: string, date: string | null) => {
     setEntry(EMPTY_ENTRY);
     setShowAll(false);
     setConfirmingEnd(false);
     setEndedEarly(false);
-    setDaily(isDaily);
+    setDailyDate(date);
     dispatch({ type: 'start', bigWord, minLength });
   };
 
-  const start = () => begin(pickRandom(bigWords, random), false);
+  const start = () => begin(pickRandom(bigWords, random), null);
 
   /** Everyone gets the same big word on the same day (picked from the date, no server needed). */
-  const startDaily = () => begin(dailyWord(dateKey(now()), bigWords), true);
+  const startDaily = () => {
+    const date = dateKey(now());
+    begin(dailyWord(date, bigWords), date);
+  };
 
   const reset = () => {
     setEntry(EMPTY_ENTRY);
-    setDaily(false);
+    setDailyDate(null);
     setShowAll(false);
     setConfirmingEnd(false);
     setEndedEarly(false);
@@ -117,8 +123,11 @@ export const useGame = ({
   const clear = () => updateInput(() => '');
 
   const verifyOnline = async (word: string, bigWord: string) => {
+    pendingWords.current.add(word);
     setPending((count) => count + 1);
-    const result = await lookup(word);
+    // A failed lookup (for example the offline word list chunk can't be loaded) is "unavailable", never a hang.
+    const result = await lookup(word).catch((): LookupResult => 'unavailable');
+    pendingWords.current.delete(word);
     setPending((count) => count - 1);
     dispatch(
       result === 'found'
@@ -138,6 +147,7 @@ export const useGame = ({
     });
     // Only a word that follows every rule but is missing from the offline list goes online; the game never waits for it.
     if (!result.ok && result.error === 'not-a-word') {
+      if (pendingWords.current.has(word)) return;
       void verifyOnline(word, state.bigWord);
       return;
     }
@@ -147,7 +157,8 @@ export const useGame = ({
   return {
     phase: state.phase,
     bigWord: state.bigWord,
-    daily,
+    daily: dailyDate !== null,
+    dailyDate,
     minLength: state.minLength,
     words: state.words,
     error: state.error,

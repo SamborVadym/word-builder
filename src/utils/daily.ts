@@ -18,6 +18,10 @@ export const previousDay = (key: string): string => {
   return dateKey(new Date(year, month - 1, day - 1));
 };
 
+/** Milliseconds until the next local midnight (plus a second, so the new day has certainly started). */
+export const msUntilNextDay = (date: Date): number =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime() - date.getTime() + 1000;
+
 /** FNV-1a: a small, stable string hash, so every player gets the same word on the same day without a server. */
 const hash = (text: string): number => {
   let value = 0x811c9dc5;

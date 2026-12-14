@@ -1,29 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DailyStatus, DailyStreak } from '../types/daily';
-import { dailyStatus, dateKey, readStreak, recordDaily } from '../utils/daily';
+import { dailyStatus, readStreak, recordDaily } from '../utils/daily';
+import { useToday } from './useToday';
 
-type Args = { finished: boolean; daily: boolean; now?: () => Date };
+type Args = {
+  finished: boolean;
+  /** The day of the daily word being played (null for a random round), fixed when the round started. */
+  dailyDate: string | null;
+  now?: () => Date;
+};
 
-/** The daily-word streak; a finished daily round counts once. */
-export const useDailyStreak = ({ finished, daily, now = () => new Date() }: Args): DailyStatus => {
+/** The daily-word streak; a finished daily round counts once, for the day it was started. */
+export const useDailyStreak = ({ finished, dailyDate, now = () => new Date() }: Args): DailyStatus => {
   const [streak, setStreak] = useState<DailyStreak>(() => readStreak());
   const saved = useRef(false);
-  const nowRef = useRef(now);
-
-  useEffect(() => {
-    nowRef.current = now;
-  });
+  const today = useToday(now);
 
   useEffect(() => {
     if (!finished) {
       saved.current = false;
       return;
     }
-    if (!daily || saved.current) return;
+    if (dailyDate === null || saved.current) return;
     saved.current = true;
     // oxlint-disable-next-line react/set-state-in-effect -- mirrors localStorage, which only an effect may write
-    setStreak(recordDaily(dateKey(nowRef.current())));
-  }, [finished, daily]);
+    setStreak(recordDaily(dailyDate));
+  }, [finished, dailyDate]);
 
-  return dailyStatus(streak, dateKey(now()));
+  return dailyStatus(streak, today);
 };
