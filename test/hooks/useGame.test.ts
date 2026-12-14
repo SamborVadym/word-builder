@@ -102,6 +102,22 @@ describe('useGame', () => {
     });
   });
 
+  it('starts the daily word, the same for the whole day', () => {
+    const bigWords = ['teacher', 'chapter', 'traveler'];
+    const now = () => new Date(2026, 11, 14, 8);
+    const { result } = renderHook(() => useGame({ ...options, bigWords, now }));
+    act(() => result.current.startDaily());
+    expect(result.current.daily).toBe(true);
+    const word = result.current.bigWord;
+    expect(bigWords).toContain(word);
+    act(() => result.current.reset());
+    expect(result.current.daily).toBe(false);
+    act(() => result.current.startDaily());
+    expect(result.current.bigWord).toBe(word);
+    act(() => result.current.start());
+    expect(result.current.daily).toBe(false);
+  });
+
   it('ignores an empty submit', () => {
     const { result } = renderHook(() => useGame(options));
     act(() => result.current.start());
@@ -123,6 +139,8 @@ describe('useGame', () => {
     const { result } = renderHook(() => useGame({ dictionary }));
     expect(result.current.remaining).toBe(180);
     act(() => result.current.start());
+    expect(result.current.bigWord).toMatch(/^[a-z]{7,9}$/);
+    act(() => result.current.startDaily());
     expect(result.current.bigWord).toMatch(/^[a-z]{7,9}$/);
   });
 });
