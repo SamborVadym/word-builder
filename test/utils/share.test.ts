@@ -91,6 +91,10 @@ describe('shareMessage and shareLinks', () => {
     ]);
   });
 
+  it('marks only Facebook as a network that needs the text pasted', () => {
+    expect(shareLinks(content).filter((link) => link.pasteText).map((link) => link.id)).toEqual(['facebook']);
+  });
+
   it('never carries anything but the big word, the score and the link', () => {
     for (const link of shareLinks(content)) expect(decodeURIComponent(link.href)).not.toMatch(/missed/i);
   });
