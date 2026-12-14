@@ -1,3 +1,4 @@
+import { useFocusOnMount } from '../hooks/useFocusOnMount';
 import { longestWord, sortForResults } from '../utils/game';
 import { encouragement } from '../utils/encouragement';
 import { resultWords, totalWords } from '../utils/possible';
@@ -40,13 +41,14 @@ export const ResultsScreen = ({
   onToggleShowAll,
   onPlayAgain,
 }: Props) => {
+  const headingRef = useFocusOnMount<HTMLHeadingElement>();
   const longest = longestWord(words);
   const missed = missedWords(possible, words);
   // After "End game" the answers stay hidden (Vadym), so leaving early can't be used to peek at the words.
   const revealAnswers = !endedEarly;
   return (
     <section className="flex flex-col items-center gap-6 text-center">
-      <h2 className="text-2xl font-bold text-slate-100">{endedEarly ? 'Round over!' : "Time's up!"}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-slate-100 outline-none">{endedEarly ? 'Round over!' : "Time's up!"}</h2>
       {daily !== null && (
         <p className="font-semibold text-amber-400" data-testid="daily-streak">
           Daily word done! Streak: {daily.streak} {daily.streak === 1 ? 'day' : 'days'}

@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { Settings } from '../types/settings';
-import { loadSettings, saveSettings } from '../utils/settings';
+import { applySettings, loadSettings, saveSettings } from '../utils/settings';
 
-/** Player settings, kept in localStorage; the theme and animations switch are applied to the page as `data-theme` and `data-animations`. */
+/** Player settings, kept in localStorage. */
 export const useSettings = () => {
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
 
   useEffect(() => {
-    document.documentElement.dataset['theme'] = settings.theme;
-    // Lets CSS drop button movement when the Animations switch is off.
-    document.documentElement.dataset['animations'] = settings.animations ? 'on' : 'off';
+    applySettings(settings);
     saveSettings(settings);
   }, [settings]);
 

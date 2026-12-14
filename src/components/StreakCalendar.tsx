@@ -19,7 +19,7 @@ export const StreakCalendar = ({ days }: Props) => {
       <thead>
         <tr>
           {WEEKDAYS.map((name) => (
-            <th key={name} scope="col" abbr={name} className="text-xs font-normal text-slate-500">
+            <th key={name} scope="col" abbr={name} className="text-xs font-normal text-slate-400">
               {name[0]}
             </th>
           ))}

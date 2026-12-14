@@ -71,9 +71,18 @@ describe('GameScreen', () => {
     expect(screen.getByRole('timer')).toHaveClass('text-rose-400');
   });
 
+  it('announces the latest word to screen readers', () => {
+    const { rerender } = render(<GameScreen {...props} words={[]} />);
+    expect(screen.getByTestId('word-announcement')).toBeEmptyDOMElement();
+    rerender(<GameScreen {...props} words={['tea']} />);
+    expect(screen.getByTestId('word-announcement')).toHaveTextContent('tea added. 1 word found');
+    rerender(<GameScreen {...props} words={['ear', 'tea']} />);
+    expect(screen.getByTestId('word-announcement')).toHaveTextContent('ear added. 2 words found');
+  });
+
   it('shows when a word is being checked online', () => {
     render(<GameScreen {...props} checking />);
-    expect(screen.getByRole('status')).toHaveTextContent('Checking online');
+    expect(screen.getByText('Checking online…')).toBeInTheDocument();
   });
 
   it('shows the words found of the possible words', () => {
@@ -120,6 +129,11 @@ describe('ResultsScreen', () => {
     expect(screen.getByTestId('score')).toHaveTextContent('2');
     expect(screen.getByText('words found of 10 possible')).toBeInTheDocument();
     expect(screen.getByText('cheat', { selector: 'strong' })).toBeInTheDocument();
+  });
+
+  it('moves focus to the heading when the results appear', () => {
+    render(<ResultsScreen bigWord="teacher" words={['tea']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.getByRole('heading', { name: "Time's up!" })).toHaveFocus();
   });
 
   it('counts a bonus word that is not in the list', () => {
