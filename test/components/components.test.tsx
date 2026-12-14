@@ -131,6 +131,38 @@ describe('ResultsScreen', () => {
     expect(screen.getByText('cheat', { selector: 'strong' })).toBeInTheDocument();
   });
 
+  describe('Share', () => {
+    const renderResults = (extra: Partial<Parameters<typeof ResultsScreen>[0]> = {}) =>
+      render(<ResultsScreen bigWord="teacher" words={['tea', 'cheat']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} {...extra} />);
+
+    it('copies the result and says so', async () => {
+      const writeText = jest.fn(() => Promise.resolve());
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+      renderResults({ daily: { streak: 3, playedToday: true, calendar: [] } });
+      await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('I found 2 of 10 words!'));
+      expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Daily word, 3 day streak 🔥'));
+      expect(writeText).not.toHaveBeenCalledWith(expect.stringContaining('cheat'));
+      expect(await screen.findByText('Copied!')).toBeInTheDocument();
+      Reflect.deleteProperty(navigator, 'clipboard');
+    });
+
+    it('says when nothing could be shared', async () => {
+      renderResults();
+      await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+      expect(await screen.findByText(/Couldn't share/)).toBeInTheDocument();
+    });
+
+    it('is offered after a timeout with no words, but not after leaving early with none', () => {
+      const { rerender } = renderResults({ words: [] });
+      expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
+      rerender(<ResultsScreen bigWord="teacher" words={[]} possible={possible} endedEarly showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+      expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+      rerender(<ResultsScreen bigWord="teacher" words={['tea']} possible={possible} endedEarly showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+      expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
+    });
+  });
+
   it('moves focus to the heading when the results appear', () => {
     render(<ResultsScreen bigWord="teacher" words={['tea']} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByRole('heading', { name: "Time's up!" })).toHaveFocus();
