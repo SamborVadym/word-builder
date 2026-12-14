@@ -154,3 +154,22 @@ describe('App with the big word "adoption"', () => {
     expect(screen.getByText('Your words will show up here')).toBeInTheDocument();
   });
 });
+
+describe('App daily word', () => {
+  it('plays the daily word and starts a streak', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    jest.useFakeTimers({ doNotFake: ['setTimeout', 'queueMicrotask', 'nextTick'] });
+    render(<App />);
+    await screen.findByRole('button', { name: 'Start' });
+    expect(screen.getByTestId('daily-status')).toHaveTextContent('Daily streak: 0 days');
+    await user.click(screen.getByRole('button', { name: 'Daily word' }));
+    const { dailyWord, dateKey } = await import('../src/utils/daily');
+    const word = dailyWord(dateKey(new Date()), BIG_WORDS);
+    expect(screen.getByRole('list', { name: `Word: ${word}` })).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(180_000));
+    await waitFor(() => expect(screen.getByTestId('daily-streak')).toHaveTextContent('Daily word done! Streak: 1 day'));
+    await user.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(screen.getByTestId('daily-status')).toHaveTextContent('Done for today! Daily streak: 1 day');
+    jest.useRealTimers();
+  });
+});

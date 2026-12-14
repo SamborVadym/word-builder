@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { GameScreen } from '../../src/components/GameScreen';
 import { LetterTiles } from '../../src/components/LetterTiles';
 import { ResultsScreen } from '../../src/components/ResultsScreen';
+import { StartScreen } from '../../src/components/StartScreen';
 import { WordList } from '../../src/components/WordList';
 
 describe('LetterTiles', () => {
@@ -115,5 +116,30 @@ describe('ResultsScreen show all words', () => {
     );
     screen.getByRole('button', { name: 'Show all words' }).click();
     expect(onToggleShowAll).toHaveBeenCalled();
+  });
+});
+
+describe('daily word', () => {
+  it('offers the daily word and shows the streak on the start screen', () => {
+    const onStartDaily = jest.fn();
+    const { rerender } = render(
+      <StartScreen minutes={3} minLength={3} daily={{ streak: 1, playedToday: false }} onStart={jest.fn()} onStartDaily={onStartDaily} />,
+    );
+    screen.getByRole('button', { name: 'Daily word' }).click();
+    expect(onStartDaily).toHaveBeenCalled();
+    expect(screen.getByTestId('daily-status')).toHaveTextContent('Daily streak: 1 day');
+    rerender(<StartScreen minutes={3} minLength={3} daily={{ streak: 3, playedToday: true }} onStart={jest.fn()} />);
+    expect(screen.getByTestId('daily-status')).toHaveTextContent('Done for today! Daily streak: 3 days');
+    expect(screen.queryByRole('button', { name: 'Daily word' })).not.toBeInTheDocument();
+  });
+
+  it('shows the streak after a daily round', () => {
+    const props = { bigWord: 'teacher', words: [], possible: [], showAll: false, onToggleShowAll: jest.fn(), onPlayAgain: jest.fn() };
+    const { rerender } = render(<ResultsScreen {...props} daily={{ streak: 1, playedToday: true }} />);
+    expect(screen.getByTestId('daily-streak')).toHaveTextContent('Daily word done! Streak: 1 day');
+    rerender(<ResultsScreen {...props} daily={{ streak: 2, playedToday: true }} />);
+    expect(screen.getByTestId('daily-streak')).toHaveTextContent('Streak: 2 days');
+    rerender(<ResultsScreen {...props} />);
+    expect(screen.queryByTestId('daily-streak')).not.toBeInTheDocument();
   });
 });

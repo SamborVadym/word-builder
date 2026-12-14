@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useBestScores } from '../hooks/useBestScores';
+import { useDailyStreak } from '../hooks/useDailyStreak';
 import { useGame } from '../hooks/useGame';
 import { GameScreen } from './GameScreen';
 import { ResultsScreen } from './ResultsScreen';
@@ -21,6 +22,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange }
     durationMinutes: durationSeconds / 60,
     minWordLength: game.minLength,
   });
+  const daily = useDailyStreak({ finished: game.phase === 'finished', daily: game.daily });
   const playing = game.phase === 'playing';
 
   useEffect(() => {
@@ -51,11 +53,20 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange }
         words={game.words}
         possible={game.possible}
         best={best}
+        daily={game.daily ? daily : null}
         showAll={game.showAll}
         onToggleShowAll={game.toggleShowAll}
         onPlayAgain={game.reset}
       />
     );
   }
-  return <StartScreen minutes={durationSeconds / 60} minLength={minLength} onStart={game.start} />;
+  return (
+    <StartScreen
+      minutes={durationSeconds / 60}
+      minLength={minLength}
+      daily={daily}
+      onStart={game.start}
+      onStartDaily={game.startDaily}
+    />
+  );
 };

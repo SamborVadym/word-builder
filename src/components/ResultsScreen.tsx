@@ -1,6 +1,7 @@
 import { longestWord, sortForResults } from '../utils/game';
 import { encouragement } from '../utils/encouragement';
 import { resultWords, totalWords } from '../utils/possible';
+import type { DailyStatus } from '../types/daily';
 import type { ScoreUpdate } from '../types/scores';
 import { AllWordsList } from './AllWordsList';
 import { DefinitionHint } from './DefinitionHint';
@@ -11,6 +12,8 @@ type Props = {
   words: readonly string[];
   possible: readonly string[];
   best?: ScoreUpdate | null;
+  /** Set when this round was the daily word. */
+  daily?: DailyStatus | null;
   showAll: boolean;
   onToggleShowAll: () => void;
   onPlayAgain: () => void;
@@ -19,11 +22,16 @@ type Props = {
 const buttonClass =
   'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
 
-export const ResultsScreen = ({ bigWord, words, possible, best = null, showAll, onToggleShowAll, onPlayAgain }: Props) => {
+export const ResultsScreen = ({ bigWord, words, possible, best = null, daily = null, showAll, onToggleShowAll, onPlayAgain }: Props) => {
   const longest = longestWord(words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
       <h2 className="text-2xl font-bold text-slate-100">Time's up!</h2>
+      {daily !== null && (
+        <p className="font-semibold text-amber-400" data-testid="daily-streak">
+          Daily word done! Streak: {daily.streak} {daily.streak === 1 ? 'day' : 'days'}
+        </p>
+      )}
       <p className="text-slate-300">
         Word: <strong className="text-amber-400 uppercase">{bigWord}</strong>
         <DefinitionHint word={bigWord} large />

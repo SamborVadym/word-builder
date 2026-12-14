@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useReducer, useState, type ChangeEvent, type FormEvent } from 'react';
 import { BIG_WORDS, checkWordOnlineIfKnown } from '../data/words';
 import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
+import { dailyWord, dateKey } from '../utils/daily';
 import { gameReducer, initialGameState } from '../utils/game';
 import { sanitizeInput } from '../utils/letters';
 import type { LookupResult } from '../types/network';
@@ -17,6 +18,8 @@ type Options = {
   minLength?: number;
   /** Fallback for words missing from the offline list. */
   lookup?: (word: string) => Promise<LookupResult>;
+  /** Today's date, for the daily word. */
+  now?: () => Date;
 };
 
 /** Solo game state. A multiplayer mode can reuse the reducer and swap where the big word and timer come from. */
@@ -27,10 +30,13 @@ export const useGame = ({
   durationSeconds = GAME_DURATION_SECONDS,
   minLength = MIN_WORD_LENGTH,
   lookup = checkWordOnlineIfKnown,
+  now = () => new Date(),
 }: Options) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(0);
+  // Whether this round is the shared daily word (it counts for the streak).
+  const [daily, setDaily] = useState(false);
 
   // Computed once per round (the big word only changes at the start).
   const possible = useMemo(() => possibleWords(state.bigWord, dictionary, state.minLength), [state.bigWord, dictionary, state.minLength]);
@@ -39,15 +45,21 @@ export const useGame = ({
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
   const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish);
 
-  const start = () => {
+  const begin = (bigWord: string, isDaily: boolean) => {
     setInput('');
     setShowAll(false);
-    const bigWord = pickRandom(bigWords, random);
+    setDaily(isDaily);
     dispatch({ type: 'start', bigWord, minLength });
   };
 
+  const start = () => begin(pickRandom(bigWords, random), false);
+
+  /** Everyone gets the same big word on the same day (picked from the date, no server needed). */
+  const startDaily = () => begin(dailyWord(dateKey(now()), bigWords), true);
+
   const reset = () => {
     setInput('');
+    setDaily(false);
     setShowAll(false);
     dispatch({ type: 'reset' });
   };
@@ -93,6 +105,7 @@ export const useGame = ({
   return {
     phase: state.phase,
     bigWord: state.bigWord,
+    daily,
     minLength: state.minLength,
     words: state.words,
     error: state.error,
@@ -105,6 +118,7 @@ export const useGame = ({
     showAll,
     toggleShowAll,
     start,
+    startDaily,
     reset,
     handleChange,
     handleSubmit,
