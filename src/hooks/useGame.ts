@@ -1,9 +1,11 @@
-import { useCallback, useMemo, useReducer, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { BIG_WORDS, checkWordOnlineIfKnown } from '../data/words';
 import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
 import { dailyWord, dateKey } from '../utils/daily';
+import { feedbackFor } from '../utils/feedback';
 import { gameReducer, initialGameState } from '../utils/game';
 import { keepPicked, sanitizeInput, tapTile } from '../utils/letters';
+import type { FeedbackKind } from '../types/feedback';
 import type { LookupResult } from '../types/network';
 import { possibleWords, totalWords } from '../utils/possible';
 import { pickRandom } from '../utils/random';
@@ -20,6 +22,8 @@ type Options = {
   lookup?: (word: string) => Promise<LookupResult>;
   /** Today's date, for the daily word. */
   now?: () => Date;
+  /** Called when a word is accepted or rejected and when time runs out (for sounds and animations). */
+  onFeedback?: (kind: FeedbackKind) => void;
 };
 
 type Entry = { input: string; picked: number[] };
@@ -35,8 +39,16 @@ export const useGame = ({
   minLength = MIN_WORD_LENGTH,
   lookup = checkWordOnlineIfKnown,
   now = () => new Date(),
+  onFeedback,
 }: Options) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
+  const previousState = useRef(state);
+
+  useEffect(() => {
+    const kind = feedbackFor(previousState.current, state);
+    previousState.current = state;
+    if (kind !== null) onFeedback?.(kind);
+  }, [state, onFeedback]);
   // What the player is building. `picked` holds the tapped tiles, by index, so the tapped tile (not just the first one
   // with that letter) shows as used. Updated as one value, so quick taps never read a stale input.
   const [entry, setEntry] = useState<Entry>(EMPTY_ENTRY);

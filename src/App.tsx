@@ -25,6 +25,8 @@ export const App = () => {
           dictionary={dictionary.words}
           durationSeconds={settings.durationMinutes * 60}
           minLength={settings.minWordLength}
+          sound={settings.sound}
+          animations={settings.animations}
           onPlayingChange={app.onPlayingChange}
         />
       )}

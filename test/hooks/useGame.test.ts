@@ -176,6 +176,18 @@ describe('useGame', () => {
     });
   });
 
+  it('reports accepted and rejected words and the end of the round', () => {
+    const onFeedback = jest.fn();
+    const { result } = renderHook(() => useGame({ ...options, onFeedback }));
+    act(() => result.current.start());
+    act(() => result.current.handleChange(change('tea')));
+    act(() => result.current.handleSubmit(submit));
+    act(() => result.current.handleChange(change('tea')));
+    act(() => result.current.handleSubmit(submit));
+    act(() => jest.advanceTimersByTime(5000));
+    expect(onFeedback.mock.calls.map(([kind]) => kind)).toEqual(['accept', 'reject', 'finish']);
+  });
+
   it('ignores an empty submit', () => {
     const { result } = renderHook(() => useGame(options));
     act(() => result.current.start());
