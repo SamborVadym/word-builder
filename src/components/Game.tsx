@@ -39,12 +39,16 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange }
         minLength={game.minLength}
         words={game.words}
         input={game.input}
+        picked={game.picked}
         error={game.error}
         remaining={game.remaining}
         checking={game.checking}
         total={game.total}
         onChange={game.handleChange}
         onSubmit={game.handleSubmit}
+        onTap={game.tap}
+        onBackspace={game.backspace}
+        onClear={game.clear}
       />
     );
   }

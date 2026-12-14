@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { GameScreen } from '../../src/components/GameScreen';
 import { LetterTiles } from '../../src/components/LetterTiles';
 import { ResultsScreen } from '../../src/components/ResultsScreen';
@@ -11,6 +12,17 @@ describe('LetterTiles', () => {
     render(<LetterTiles bigWord="seed" input="es" />);
     const tiles = screen.getAllByRole('listitem');
     expect(tiles.map((t) => t.dataset.used)).toEqual(['true', 'true', 'false', 'false']);
+  });
+});
+
+describe('LetterTiles as buttons', () => {
+  it('adds a letter when a free tile is tapped and disables used tiles', async () => {
+    const onTap = jest.fn();
+    render(<LetterTiles bigWord="seed" input="e" picked={[2]} onTap={onTap} />);
+    const tiles = screen.getAllByRole('button');
+    expect(tiles.map((t) => t.hasAttribute('disabled'))).toEqual([false, false, true, false]);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Letter E' })[0] as HTMLElement);
+    expect(onTap).toHaveBeenCalledWith(1);
   });
 });
 
@@ -51,6 +63,29 @@ describe('GameScreen', () => {
   it('shows the words found of the possible words', () => {
     render(<GameScreen {...props} />);
     expect(screen.getByText(/^Words:/)).toHaveTextContent('Words: 1 of 10 possible');
+  });
+
+  it('focuses the input, but not on a touch screen', () => {
+    const { unmount } = render(<GameScreen {...props} />);
+    expect(screen.getByRole('textbox', { name: 'Your word' })).toHaveFocus();
+    unmount();
+    window.matchMedia = jest.fn(() => ({ matches: true }) as MediaQueryList);
+    render(<GameScreen {...props} />);
+    expect(screen.getByRole('textbox', { name: 'Your word' })).not.toHaveFocus();
+    // @ts-expect-error -- jsdom has no matchMedia; put it back the way it was
+    delete window.matchMedia;
+  });
+
+  it('has back and clear buttons for touch input', async () => {
+    const onBackspace = jest.fn();
+    const onClear = jest.fn();
+    const { rerender } = render(<GameScreen {...props} onBackspace={onBackspace} onClear={onClear} />);
+    expect(screen.getByRole('button', { name: 'Delete last letter' })).toBeDisabled();
+    rerender(<GameScreen {...props} input="te" onBackspace={onBackspace} onClear={onClear} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Delete last letter' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onBackspace).toHaveBeenCalled();
+    expect(onClear).toHaveBeenCalled();
   });
 
   it('shows a normal timer and the error message', () => {

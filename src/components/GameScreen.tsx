@@ -11,31 +11,45 @@ type Props = {
   minLength: number;
   words: readonly string[];
   input: string;
+  /** Tapped tiles, by index. */
+  picked?: readonly number[];
   error: ValidationError | null;
   remaining: number;
   checking: boolean;
   total: number;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (event: FormEvent) => void;
+  onTap?: (index: number) => void;
+  onBackspace?: () => void;
+  onClear?: () => void;
 };
 
 const LOW_TIME_SECONDS = 30;
+
+const secondaryButton =
+  'touch-manipulation rounded-lg bg-slate-800 px-4 py-2 text-slate-100 hover:bg-slate-700 disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300';
 
 export const GameScreen = ({
   bigWord,
   minLength,
   words,
   input,
+  picked = [],
   error,
   remaining,
   checking,
   total,
   onChange,
   onSubmit,
+  onTap,
+  onBackspace,
+  onClear,
 }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // On a touch screen the keyboard would pop up and cover the tiles, so only focus where there is a real pointer.
+    if (window.matchMedia?.('(pointer: coarse)').matches) return;
     inputRef.current?.focus();
   }, []);
 
@@ -56,7 +70,7 @@ export const GameScreen = ({
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <LetterTiles bigWord={bigWord} input={input} />
+        <LetterTiles bigWord={bigWord} input={input} picked={picked} onTap={onTap} />
         <DefinitionHint word={bigWord} large />
       </div>
 
@@ -72,7 +86,7 @@ export const GameScreen = ({
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="Type a word and press Enter"
+            placeholder="Type or tap letters"
             className="min-w-0 flex-1 rounded-lg bg-slate-800 px-4 py-3 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 focus:ring-amber-400"
           />
           <button
@@ -82,6 +96,16 @@ export const GameScreen = ({
             Add
           </button>
         </div>
+        {onBackspace && onClear && (
+          <div className="flex justify-center gap-2">
+            <button type="button" onClick={onBackspace} disabled={input === ''} aria-label="Delete last letter" className={secondaryButton}>
+              <span aria-hidden="true">⌫</span>
+            </button>
+            <button type="button" onClick={onClear} disabled={input === ''} className={secondaryButton}>
+              Clear
+            </button>
+          </div>
+        )}
         <p role="alert" className="min-h-6 text-rose-400">
           {error === null ? '' : errorMessage(error, minLength)}
         </p>

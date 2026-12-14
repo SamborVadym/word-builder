@@ -24,6 +24,7 @@ export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStart
       <li>Words must be real English words, at least {minLength} letters long</li>
       <li>Each letter can be used only as many times as it appears in the big word</li>
       <li>Every word counts once</li>
+      <li>Type the word, or tap the letter tiles</li>
     </ul>
     <div className="flex flex-wrap justify-center gap-3">
       <button type="button" onClick={onStart} className={`${buttonClass} bg-amber-400 text-slate-900 hover:bg-amber-300`}>
