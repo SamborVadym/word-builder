@@ -13,7 +13,8 @@ type Props = {
   onClose: () => void;
 };
 
-const option = 'btn btn-secondary rounded-lg px-4 py-2';
+// bg-slate-700: the dialog itself is slate-800, so the default secondary look would vanish into it.
+const option = 'btn btn-secondary flex-col rounded-lg bg-slate-700 px-4 py-2';
 
 const messageFor = (copy: ShareStatus, paste: ShareStatus, image: ShareStatus): string => {
   if (paste === 'copied') return 'Result copied. Paste it into your post.';
