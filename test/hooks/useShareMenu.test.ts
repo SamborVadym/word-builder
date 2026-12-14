@@ -1,10 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { useShareMenu } from '../../src/hooks/useShareMenu';
-import { renderCard, shareCard } from '../../src/utils/shareCard';
+import { renderCard, saveCard, shareCard } from '../../src/utils/shareCard';
 
 jest.mock('../../src/utils/shareCard', () => ({
   renderCard: jest.fn(),
   shareCard: jest.fn(() => Promise.resolve('shared')),
+  saveCard: jest.fn(() => Promise.resolve('downloaded')),
 }));
 
 const content = { bigWord: 'trouble', found: 9, total: 38 };
@@ -14,6 +15,7 @@ describe('useShareMenu', () => {
   beforeEach(() => {
     jest.mocked(renderCard).mockReset().mockResolvedValue(picture);
     jest.mocked(shareCard).mockClear();
+    jest.mocked(saveCard).mockClear();
   });
 
   it('draws the story picture when the menu opens, so sharing it can start right after the tap', async () => {
@@ -26,6 +28,15 @@ describe('useShareMenu', () => {
     const deps = jest.mocked(shareCard).mock.calls[0]?.[1];
     expect(await deps?.render?.(content)).toBe(picture);
     expect(renderCard).toHaveBeenCalledTimes(1); // the picture from opening was reused
+  });
+
+  it('saves the same picture without the share sheet', async () => {
+    const { result } = renderHook(() => useShareMenu(content));
+    act(() => result.current.openMenu());
+    await act(async () => result.current.saveImage());
+    expect(shareCard).not.toHaveBeenCalled();
+    expect(await jest.mocked(saveCard).mock.calls[0]?.[1]?.render?.(content)).toBe(picture);
+    expect(result.current.saveStatus).toBe('downloaded');
   });
 
   it('draws it on demand if it was not ready', async () => {

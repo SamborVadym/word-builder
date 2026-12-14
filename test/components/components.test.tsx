@@ -225,7 +225,7 @@ describe('ResultsScreen', () => {
       it('says when the picture or the copy cannot be made here', async () => {
         renderResults();
         await userEvent.click(screen.getByRole('button', { name: 'Share' }));
-        await userEvent.click(screen.getByRole('button', { name: 'Share as image' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Download image' }));
         expect(await screen.findByText("Couldn't do that on this device.")).toBeInTheDocument(); // jsdom has no canvas
       });
     });
@@ -242,6 +242,14 @@ describe('ResultsScreen', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Share' }));
         expect(share).toHaveBeenCalledWith({ title: 'Word Builder', text: expect.stringContaining('I found 2 of 10 words!') });
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+
+      it('offers to share the picture and to save it', async () => {
+        Object.defineProperty(navigator, 'share', { value: jest.fn(() => Promise.resolve()), configurable: true });
+        renderResults();
+        await userEvent.click(screen.getByRole('button', { name: 'Other ways to share' }));
+        expect(screen.getByRole('button', { name: 'Share image' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Save image' })).toBeInTheDocument();
       });
 
       it('keeps the networks one tap away', async () => {

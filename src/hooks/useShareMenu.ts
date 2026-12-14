@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ShareContent, ShareLink } from '../types/share';
 import { copyText, prefersShareSheet, shareLinks, shareResult, shareText } from '../utils/share';
-import { renderCard, shareCard } from '../utils/shareCard';
+import { renderCard, saveCard, shareCard } from '../utils/shareCard';
 import { useShare } from './useShare';
 
 /**
@@ -18,6 +18,7 @@ export const useShareMenu = (content: ShareContent) => {
   // browsers only allow it shortly after a tap, and drawing a 1080x1920 picture takes a moment on a slow phone.
   const picture = useRef<Promise<Blob> | null>(null);
   const image = useShare(() => shareCard(content, { render: () => picture.current ?? renderCard(content) }));
+  const save = useShare(() => saveCard(content, { render: () => picture.current ?? renderCard(content) }));
   const paste = useShare(() => copyText(text));
 
   const openMenu = () => {
@@ -49,5 +50,7 @@ export const useShareMenu = (content: ShareContent) => {
     copyStatus: copy.status,
     shareImage: () => void image.run(),
     imageStatus: image.status,
+    saveImage: () => void save.run(),
+    saveStatus: save.status,
   };
 };
