@@ -1,19 +1,35 @@
-import type { ShareContent, ShareLink, ShareOutcome, ShareTarget } from '../types/share';
+import type { ShareContent, ShareLink, ShareOutcome, ShareSection, ShareTarget } from '../types/share';
 
 export const SHARE_URL = 'https://samborvadym.github.io/word-builder/';
 export const SHARE_TITLE = 'Word Builder';
 
-/** The result without the link: for networks that take the link as a separate part. Missed words are never part of it. */
-export const shareMessage = ({ bigWord, found, total, dailyStreak = null }: ShareContent): string =>
-  [
-    'Word Builder 🧩',
-    `Word: ${bigWord.toUpperCase()}`,
-    ...(dailyStreak === null ? [] : [`Daily word, ${dailyStreak} day streak 🔥`]),
-    `I found ${found} of ${total} words!`,
-  ].join('\n');
+/** The address as shown in a picture, where it can't be tapped: without "https://". */
+export const SHARE_URL_DISPLAY = 'samborvadym.github.io/word-builder/';
+
+/**
+ * The lines of a shared result, in order: title, word, the daily streak (only for the daily word), the score and the
+ * link. The text and the story picture are both made from this list. Missed words are never part of it.
+ */
+export const shareSections = ({ bigWord, found, total, dailyStreak = null }: ShareContent, url = SHARE_URL): ShareSection[] => [
+  { kind: 'title', text: 'Word Builder 🧩' },
+  { kind: 'word', text: `Word: ${bigWord.toUpperCase()}` },
+  ...(dailyStreak === null ? [] : [{ kind: 'streak' as const, text: `Daily word, ${dailyStreak} day streak 🔥` }]),
+  { kind: 'found', text: `I found ${found} of ${total} words!` },
+  { kind: 'link', text: `Try it: ${url}` },
+];
+
+/** The result without the link: for networks that take the link as a separate part. */
+export const shareMessage = (content: ShareContent): string =>
+  shareSections(content)
+    .filter(({ kind }) => kind !== 'link')
+    .map(({ text }) => text)
+    .join('\n');
 
 /** The text of a shared result: the big word, the score and the link. */
-export const shareText = (content: ShareContent): string => `${shareMessage(content)}\nTry it: ${SHARE_URL}`;
+export const shareText = (content: ShareContent): string =>
+  shareSections(content)
+    .map(({ text }) => text)
+    .join('\n');
 
 /**
  * Direct share links for the networks that have a public share page (Instagram and TikTok have none, so only the phone's

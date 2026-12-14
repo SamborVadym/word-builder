@@ -35,6 +35,9 @@ export type ShareLink = {
 /** One thing to draw on the result card (kept as plain data so the layout can be tested without a canvas). */
 export type CardOp =
   | { kind: 'rect'; x: number; y: number; width: number; height: number; radius: number; fill: string }
-  | { kind: 'text'; text: string; x: number; y: number; size: number; weight: 400 | 700; fill: string };
+  | { kind: 'text'; text: string; x: number; y: number; size: number; weight: 400 | 700; fill: string; maxWidth: number };
 
 export type CardLayout = { width: number; height: number; background: string; ops: CardOp[] };
+
+/** One line of a shared result. The text and the picture are both built from the same list, so they can't drift apart. */
+export type ShareSection = { kind: 'title' | 'word' | 'streak' | 'found' | 'link'; text: string };

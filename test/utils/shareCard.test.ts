@@ -1,5 +1,6 @@
 import type { CardLayout } from '../../src/types/share';
-import { CARD_HEIGHT, CARD_URL_TEXT, CARD_WIDTH, cardLayout, downloadBlob, drawCard, renderCard, shareCard, shareImage } from '../../src/utils/shareCard';
+import { SHARE_URL_DISPLAY, shareText } from '../../src/utils/share';
+import { CARD_HEIGHT, CARD_WIDTH, cardLayout, downloadBlob, drawCard, renderCard, saveCard, shareCard, shareImage } from '../../src/utils/shareCard';
 
 const content = { bigWord: 'trouble', found: 9, total: 38 };
 const texts = (layout: CardLayout) => layout.ops.flatMap((op) => (op.kind === 'text' ? [op.text] : []));
@@ -7,27 +8,46 @@ const blob = new Blob(['png'], { type: 'image/png' });
 const file = new File(['png'], 'word-builder.png', { type: 'image/png' });
 
 describe('cardLayout', () => {
-  it('is story size and shows the word, the score and the address', () => {
+  it('is story size', () => {
     const layout = cardLayout(content);
     expect([layout.width, layout.height]).toEqual([CARD_WIDTH, CARD_HEIGHT]);
     expect(CARD_WIDTH / CARD_HEIGHT).toBeCloseTo(9 / 16);
-    expect(texts(layout)).toEqual(expect.arrayContaining(['T', 'R', 'O', 'U', 'B', 'L', 'E', '9', 'of 38 words', CARD_URL_TEXT]));
-    expect(texts(layout).join(' ')).not.toMatch(/streak/);
   });
 
-  it('adds the streak for the daily word', () => {
+  it('says exactly what the shared text says, line for line (the link without https://)', () => {
+    for (const dailyStreak of [null, 3]) {
+      const full = { ...content, dailyStreak };
+      expect(texts(cardLayout(full))).toEqual(shareText(full).replace('https://', '').split('\n'));
+    }
+  });
+
+  it('shows the word, the score, the link, and the streak only for the daily word', () => {
+    expect(texts(cardLayout(content))).toEqual(['Word Builder 🧩', 'Word: TROUBLE', 'I found 9 of 38 words!', `Try it: ${SHARE_URL_DISPLAY}`]);
     expect(texts(cardLayout({ ...content, dailyStreak: 3 }))).toContain('Daily word, 3 day streak 🔥');
   });
 
-  it('draws one tile per letter, inside the card, whatever the word length', () => {
-    for (const bigWord of ['balance', 'directions', 'a']) {
-      const rects = cardLayout({ ...content, bigWord }).ops.filter((op) => op.kind === 'rect');
-      expect(rects).toHaveLength(bigWord.length);
-      for (const op of rects) {
-        if (op.kind !== 'rect') continue;
-        expect(op.x).toBeGreaterThanOrEqual(0);
-        expect(op.x + op.width).toBeLessThanOrEqual(CARD_WIDTH);
-      }
+  it('keeps everything in the middle square, so a square thumbnail crop still shows all of it', () => {
+    const ys = cardLayout({ ...content, dailyStreak: 3 }).ops.flatMap((op) => (op.kind === 'text' ? [op.y] : []));
+    const top = (CARD_HEIGHT - CARD_WIDTH) / 2;
+    expect(Math.min(...ys)).toBeGreaterThan(top);
+    expect(Math.max(...ys)).toBeLessThan(top + CARD_WIDTH);
+  });
+
+  it('uses big text, centred, that cannot run off the card', () => {
+    for (const op of cardLayout(content).ops) {
+      if (op.kind !== 'text') continue;
+      expect(op.size).toBeGreaterThanOrEqual(52);
+      expect(op.x).toBe(CARD_WIDTH / 2);
+      expect(op.maxWidth).toBeLessThanOrEqual(CARD_WIDTH - 100);
+    }
+  });
+
+  it('puts the lines in order, without overlap', () => {
+    const ops = cardLayout({ ...content, dailyStreak: 3 }).ops.flatMap((op) => (op.kind === 'text' ? [op] : []));
+    for (let index = 1; index < ops.length; index += 1) {
+      const previous = ops[index - 1];
+      const current = ops[index];
+      expect((current?.y ?? 0) - (previous?.y ?? 0)).toBeGreaterThan(current?.size ?? 0);
     }
   });
 });
@@ -39,7 +59,7 @@ const fakeContext = (withRoundRect = true) => {
     font: '',
     textAlign: 'left' as CanvasTextAlign,
     fillRect: (...args: number[]) => calls.push(`fillRect ${args.join(',')}`),
-    fillText: (text: string) => calls.push(`fillText ${text}`),
+    fillText: (text: string, _x: number, _y: number, maxWidth?: number) => calls.push(`fillText ${text} ${maxWidth}`),
     beginPath: () => calls.push('beginPath'),
     fill: () => calls.push('fill'),
     rect: () => calls.push('rect'),
@@ -48,22 +68,31 @@ const fakeContext = (withRoundRect = true) => {
   return { context, calls };
 };
 
+const withTile: CardLayout = {
+  width: 100,
+  height: 100,
+  background: '#000',
+  ops: [{ kind: 'rect', x: 1, y: 2, width: 3, height: 4, radius: 1, fill: '#fff' }],
+};
+
 describe('drawCard', () => {
-  it('paints the background, the tiles and the text', () => {
+  it('paints the background and each line, squeezed to fit', () => {
     const { context, calls } = fakeContext();
     drawCard(context, cardLayout(content));
     expect(calls[0]).toBe(`fillRect 0,0,${CARD_WIDTH},${CARD_HEIGHT}`);
-    expect(calls).toContain('roundRect');
-    expect(calls).toContain('fillText 9');
-    expect(context.font).toMatch(/px Arial/);
+    expect(calls).toContain('fillText I found 9 of 38 words! 920');
+    expect(context.font).toMatch(/^700 \d+px Arial/);
     expect(context.textAlign).toBe('center');
   });
 
-  it('uses plain rectangles in browsers without roundRect', () => {
-    const { context, calls } = fakeContext(false);
-    drawCard(context, cardLayout(content));
-    expect(calls).toContain('rect');
-    expect(calls).not.toContain('roundRect');
+  it('paints a rectangle with rounded corners where the browser can, and plain ones where not', () => {
+    const rounded = fakeContext();
+    drawCard(rounded.context, withTile);
+    expect(rounded.calls).toContain('roundRect');
+    const plain = fakeContext(false);
+    drawCard(plain.context, withTile);
+    expect(plain.calls).toContain('rect');
+    expect(plain.calls).not.toContain('roundRect');
   });
 });
 
@@ -98,6 +127,12 @@ describe('shareImage', () => {
     expect(await shareImage(blob, { target, download, createFile })).toBe('shared');
     expect(share).toHaveBeenCalledWith({ title: 'Word Builder', files: [file] });
     expect(download).not.toHaveBeenCalled();
+  });
+
+  it('sends the text along with the picture when it has one', async () => {
+    const share = jest.fn(() => Promise.resolve());
+    await shareImage(blob, { target: { share, canShare: () => true }, createFile, text: 'hello' });
+    expect(share).toHaveBeenCalledWith({ title: 'Word Builder', text: 'hello', files: [file] });
   });
 
   it('does not download when the player closes the sheet', async () => {
@@ -136,8 +171,30 @@ describe('shareCard', () => {
     expect(download).toHaveBeenCalledWith(blob);
   });
 
+  it('shares the same text as the text share, along with the picture', async () => {
+    const share = jest.fn(() => Promise.resolve());
+    await shareCard(content, { render: () => Promise.resolve(blob), target: { share, canShare: () => true }, createFile: () => file });
+    expect(share).toHaveBeenCalledWith({ title: 'Word Builder', text: shareText(content), files: [file] });
+  });
+
   it('fails when the picture cannot be made', async () => {
     expect(await shareCard(content, { render: () => Promise.reject(new Error('no canvas')) })).toBe('failed');
+  });
+});
+
+describe('saveCard', () => {
+  it('makes the picture and saves it, without any share sheet', async () => {
+    const download = jest.fn();
+    expect(await saveCard(content, { render: () => Promise.resolve(blob), download })).toBe('downloaded');
+    expect(download).toHaveBeenCalledWith(blob);
+  });
+
+  it('fails when the picture cannot be made or saved', async () => {
+    expect(await saveCard(content, { render: () => Promise.reject(new Error('no canvas')) })).toBe('failed');
+    const broken = () => {
+      throw new Error('blocked');
+    };
+    expect(await saveCard(content, { render: () => Promise.resolve(blob), download: broken })).toBe('failed');
   });
 });
 

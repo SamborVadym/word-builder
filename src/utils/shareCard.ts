@@ -1,40 +1,44 @@
-import type { CardLayout, CardOp, ShareContent, ShareOutcome, ShareTarget } from '../types/share';
-import { isAbort, SHARE_TITLE } from './share';
+import type { CardLayout, CardOp, ShareContent, ShareOutcome, ShareSection, ShareTarget } from '../types/share';
+import { isAbort, SHARE_TITLE, SHARE_URL_DISPLAY, shareSections, shareText } from './share';
 
 /** The size of an Instagram or Facebook story. */
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1920;
 const MARGIN = 80;
-const TILE_GAP = 14;
-const MAX_TILE = 120;
-export const CARD_URL_TEXT = 'samborvadym.github.io/word-builder';
+const TEXT_WIDTH = CARD_WIDTH - 2 * MARGIN;
+/** Space between one line of the result and the next, as a share of the text size, and between the last two lines in pixels. */
+const LINE_HEIGHT = 1.3;
+const GAP = 28;
 
 const SLATE_900 = '#0f172a';
 const SLATE_100 = '#f1f5f9';
-const SLATE_400 = '#94a3b8';
 const AMBER = '#fbbf24';
 const EMERALD = '#34d399';
 
-/** Draws nothing: it says where everything goes. Only the big word, the score and the link, never the missed words. */
-export const cardLayout = ({ bigWord, found, total, dailyStreak = null }: ShareContent): CardLayout => {
-  const letters = [...bigWord.toUpperCase()];
-  const tile = Math.min(MAX_TILE, Math.floor((CARD_WIDTH - 2 * MARGIN - TILE_GAP * (letters.length - 1)) / Math.max(1, letters.length)));
-  const rowWidth = letters.length * tile + Math.max(0, letters.length - 1) * TILE_GAP;
-  const left = Math.round((CARD_WIDTH - rowWidth) / 2);
-  const centre = CARD_WIDTH / 2;
-  const ops: CardOp[] = [{ kind: 'text', text: 'Word Builder', x: centre, y: 330, size: 96, weight: 700, fill: AMBER }];
-  letters.forEach((letter, index) => {
-    const x = left + index * (tile + TILE_GAP);
-    ops.push({ kind: 'rect', x, y: 600, width: tile, height: Math.round(tile * 1.25), radius: Math.round(tile * 0.18), fill: AMBER });
-    ops.push({ kind: 'text', text: letter, x: x + tile / 2, y: 600 + Math.round(tile * 0.98), size: Math.round(tile * 0.8), weight: 700, fill: SLATE_900 });
+/** Big, bold text, so the card still reads as a small thumbnail (a share sheet or a chat shows it tiny). */
+const STYLES: Record<ShareSection['kind'], { size: number; fill: string }> = {
+  title: { size: 112, fill: AMBER },
+  word: { size: 96, fill: SLATE_100 },
+  streak: { size: 68, fill: AMBER },
+  found: { size: 80, fill: EMERALD },
+  link: { size: 52, fill: SLATE_100 },
+};
+
+/**
+ * Draws nothing: it says where everything goes. The card says exactly what the shared text says, line for line (the
+ * link without "https://"), stacked in the middle, where a square crop of the card still shows all of it.
+ */
+export const cardLayout = (content: ShareContent): CardLayout => {
+  const sections = shareSections(content, SHARE_URL_DISPLAY);
+  const lines = sections.map((section) => ({ ...section, ...STYLES[section.kind] }));
+  const heights = lines.map(({ size }) => Math.round(size * LINE_HEIGHT) + GAP);
+  const total = heights.reduce((sum, height) => sum + height, 0) - GAP;
+  let y = Math.round((CARD_HEIGHT - total) / 2);
+  const ops: CardOp[] = lines.map((line, index) => {
+    const top = y;
+    y += heights[index] as number;
+    return { kind: 'text', text: line.text, x: CARD_WIDTH / 2, y: top + Math.round(line.size * 0.95), size: line.size, weight: 700, fill: line.fill, maxWidth: TEXT_WIDTH };
   });
-  ops.push({ kind: 'text', text: String(found), x: centre, y: 1130, size: 300, weight: 700, fill: EMERALD });
-  ops.push({ kind: 'text', text: `of ${total} words`, x: centre, y: 1240, size: 72, weight: 400, fill: SLATE_100 });
-  if (dailyStreak !== null) {
-    ops.push({ kind: 'text', text: `Daily word, ${dailyStreak} day streak 🔥`, x: centre, y: 1380, size: 56, weight: 700, fill: AMBER });
-  }
-  ops.push({ kind: 'text', text: 'Can you beat it?', x: centre, y: 1600, size: 56, weight: 400, fill: SLATE_400 });
-  ops.push({ kind: 'text', text: CARD_URL_TEXT, x: centre, y: 1700, size: 48, weight: 700, fill: SLATE_100 });
   return { width: CARD_WIDTH, height: CARD_HEIGHT, background: SLATE_900, ops };
 };
 
@@ -44,7 +48,7 @@ export type CardContext = {
   font: string;
   textAlign: CanvasTextAlign;
   fillRect: (x: number, y: number, width: number, height: number) => void;
-  fillText: (text: string, x: number, y: number) => void;
+  fillText: (text: string, x: number, y: number, maxWidth?: number) => void;
   beginPath: () => void;
   fill: () => void;
   roundRect?: (x: number, y: number, width: number, height: number, radii: number) => void;
@@ -65,7 +69,8 @@ export const drawCard = (context: CardContext, layout: CardLayout): void => {
     } else {
       context.font = `${op.weight} ${op.size}px Arial, Helvetica, sans-serif`;
       context.textAlign = 'center';
-      context.fillText(op.text, op.x, op.y);
+      // maxWidth squeezes a line that is too wide instead of letting it run off the card.
+      context.fillText(op.text, op.x, op.y, op.maxWidth);
     }
   }
 };
@@ -98,7 +103,7 @@ export const renderCard = (
 
 export const CARD_FILE_NAME = 'word-builder.png';
 
-/** Saves the image as a file download (the fallback where the browser can't share files). */
+/** Saves the image as a file download. */
 export const downloadBlob = (blob: Blob, doc: Document = document, urls: Pick<typeof URL, 'createObjectURL' | 'revokeObjectURL'> = URL): void => {
   const href = urls.createObjectURL(blob);
   const link = doc.createElement('a');
@@ -110,23 +115,29 @@ export const downloadBlob = (blob: Blob, doc: Document = document, urls: Pick<ty
   urls.revokeObjectURL(href);
 };
 
-type ImageDeps = { target?: ShareTarget; download?: (blob: Blob) => void; createFile?: (blob: Blob) => File };
+type ImageDeps = {
+  target?: ShareTarget;
+  download?: (blob: Blob) => void;
+  createFile?: (blob: Blob) => File;
+  /** Sent along with the picture, for apps that take text too. */
+  text?: string;
+};
 
 const toFile = (blob: Blob): File => new File([blob], CARD_FILE_NAME, { type: 'image/png' });
 
 /**
- * Shares the card as a picture: through the share sheet where the browser can share files (so Instagram Stories, Messenger
- * and so on are offered), and as a download everywhere else.
+ * Shares the card as a picture through the share sheet where the browser can share files (so Instagram Stories,
+ * Messenger and so on are offered), with the same text as the text share; as a download everywhere else.
  */
 export const shareImage = async (
   blob: Blob,
-  { target = typeof navigator === 'undefined' ? {} : navigator, download = downloadBlob, createFile = toFile }: ImageDeps = {},
+  { target = typeof navigator === 'undefined' ? {} : navigator, download = downloadBlob, createFile = toFile, text }: ImageDeps = {},
 ): Promise<ShareOutcome> => {
   try {
     const files = [createFile(blob)];
     if (typeof target.share === 'function' && target.canShare?.({ files }) === true) {
       try {
-        await target.share({ title: SHARE_TITLE, files });
+        await target.share({ title: SHARE_TITLE, ...(text === undefined ? {} : { text }), files });
         return 'shared';
       } catch (error) {
         if (isAbort(error)) return 'cancelled';
@@ -139,10 +150,22 @@ export const shareImage = async (
   }
 };
 
-/** Makes the card and shares it; any failure (no canvas, no download) is "failed". */
-export const shareCard = async (content: ShareContent, deps: ImageDeps & { render?: (content: ShareContent) => Promise<Blob> } = {}): Promise<ShareOutcome> => {
+type CardDeps = ImageDeps & { render?: (content: ShareContent) => Promise<Blob> };
+
+/** Makes the card and shares it (the same text goes along); any failure (no canvas, no download) is "failed". */
+export const shareCard = async (content: ShareContent, deps: CardDeps = {}): Promise<ShareOutcome> => {
   try {
-    return await shareImage(await (deps.render ?? renderCard)(content), deps);
+    return await shareImage(await (deps.render ?? renderCard)(content), { text: shareText(content), ...deps });
+  } catch {
+    return 'failed';
+  }
+};
+
+/** Makes the card and saves it as a file, with no share sheet. */
+export const saveCard = async (content: ShareContent, deps: Pick<CardDeps, 'render' | 'download'> = {}): Promise<ShareOutcome> => {
+  try {
+    (deps.download ?? downloadBlob)(await (deps.render ?? renderCard)(content));
+    return 'downloaded';
   } catch {
     return 'failed';
   }

@@ -24,9 +24,12 @@ export const ShareControls = ({ content, buttonClass }: Props) => {
           copyStatus={share.copyStatus}
           pasteStatus={share.pasteStatus}
           imageStatus={share.imageStatus}
+          saveStatus={share.saveStatus}
+          phone={share.sheetFirst}
           onFollow={share.followLink}
           onCopy={share.copy}
           onShareImage={share.shareImage}
+          onSaveImage={share.saveImage}
           onClose={share.closeMenu}
         />
       )}
