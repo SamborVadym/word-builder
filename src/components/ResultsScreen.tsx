@@ -42,6 +42,8 @@ export const ResultsScreen = ({
 }: Props) => {
   const longest = longestWord(words);
   const missed = missedWords(possible, words);
+  // After "End game" the answers stay hidden (Vadym), so leaving early can't be used to peek at the words.
+  const revealAnswers = !endedEarly;
   return (
     <section className="flex flex-col items-center gap-6 text-center">
       <h2 className="text-2xl font-bold text-slate-100">{endedEarly ? 'Round over!' : "Time's up!"}</h2>
@@ -75,25 +77,27 @@ export const ResultsScreen = ({
           Longest word: <strong className="text-slate-100">{longest}</strong>
         </p>
       )}
-      {showAll ? (
+      {showAll && revealAnswers ? (
         <AllWordsList words={resultWords(possible, words)} />
       ) : (
         <WordList words={sortForResults(words)} emptyText="You didn't find any words this time" />
       )}
       <div className="flex flex-wrap justify-center gap-3">
-        <button
-          type="button"
-          onClick={onToggleShowAll}
-          aria-pressed={showAll}
-          className={`${buttonClass} btn-secondary`}
-        >
-          {showAll ? 'Show only my words' : 'Show all words'}
-        </button>
+        {revealAnswers && (
+          <button
+            type="button"
+            onClick={onToggleShowAll}
+            aria-pressed={showAll}
+            className={`${buttonClass} btn-secondary`}
+          >
+            {showAll ? 'Show only my words' : 'Show all words'}
+          </button>
+        )}
         <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
           Play again
         </button>
       </div>
-      {!showAll && <MissedWords words={missed.words} more={missed.more} />}
+      {revealAnswers && !showAll && <MissedWords words={missed.words} more={missed.more} />}
     </section>
   );
 };
