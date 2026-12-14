@@ -1,6 +1,7 @@
 import type { DailyStatus } from '../types/daily';
 import type { Stats } from '../types/stats';
 import { StatsPanel } from './StatsPanel';
+import { StreakCalendar } from './StreakCalendar';
 
 type Props = {
   minutes: number;
@@ -43,6 +44,7 @@ export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStart
         {daily.streak === 1 ? 'day' : 'days'}
       </p>
     )}
+    {daily && <StreakCalendar days={daily.calendar} />}
     {stats && <StatsPanel stats={stats} />}
   </section>
 );

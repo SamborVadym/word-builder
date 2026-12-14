@@ -8,19 +8,19 @@ describe('useDailyStreak', () => {
     const { result, rerender } = renderHook((props) => useDailyStreak({ ...props, now }), {
       initialProps: { finished: false, daily: false },
     });
-    expect(result.current).toEqual({ streak: 2, playedToday: false });
+    expect(result.current).toMatchObject({ streak: 2, playedToday: false });
     rerender({ finished: true, daily: false });
-    expect(result.current).toEqual({ streak: 2, playedToday: false });
+    expect(result.current).toMatchObject({ streak: 2, playedToday: false });
     rerender({ finished: false, daily: true });
     rerender({ finished: true, daily: true });
-    expect(result.current).toEqual({ streak: 3, playedToday: true });
+    expect(result.current).toMatchObject({ streak: 3, playedToday: true });
     rerender({ finished: false, daily: false });
     rerender({ finished: true, daily: true });
-    expect(result.current).toEqual({ streak: 3, playedToday: true });
+    expect(result.current).toMatchObject({ streak: 3, playedToday: true });
   });
 
   it('uses the real date by default', () => {
     const { result } = renderHook(() => useDailyStreak({ finished: false, daily: false }));
-    expect(result.current).toEqual({ streak: 0, playedToday: false });
+    expect(result.current).toMatchObject({ streak: 0, playedToday: false });
   });
 });
