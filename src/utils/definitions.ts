@@ -1,11 +1,13 @@
-import bundled from '../data/big-word-definitions.json';
 import type { DefinitionEntry, DefinitionResult } from '../types/definitions';
 import type { FetchDeps } from '../types/network';
 import { cacheDefinition, getCachedDefinition } from './definitionCache';
 import { DICTIONARY_API, LOOKUP_TIMEOUT_MS } from './onlineDictionary';
 
 const MAX_ENTRIES = 2;
-const BUNDLED = bundled as Record<string, DefinitionEntry[]>;
+
+/** The bundled definitions are a separate chunk (the game itself doesn't need them), loaded on first use. */
+const loadBundled = async (): Promise<Record<string, DefinitionEntry[]>> =>
+  (await import('../data/big-word-definitions.json')).default as Record<string, DefinitionEntry[]>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
@@ -36,7 +38,8 @@ export const fetchDefinition = async (
   { fetchFn = (...args) => fetch(...args), storage, timeoutMs = LOOKUP_TIMEOUT_MS }: FetchDeps = {},
 ): Promise<DefinitionResult> => {
   // Every big word ships with a definition, so the tooltip works offline and never rate-limits.
-  const own = Object.hasOwn(BUNDLED, word) ? BUNDLED[word] : undefined;
+  const bundled = await loadBundled().catch((): Record<string, DefinitionEntry[]> => ({}));
+  const own = Object.hasOwn(bundled, word) ? bundled[word] : undefined;
   if (own) return { status: 'found', entries: own };
 
   const cached = getCachedDefinition(word, storage);

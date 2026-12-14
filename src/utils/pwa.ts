@@ -6,6 +6,8 @@ type RegisterDeps = {
   container?: ServiceWorkerContainer | undefined;
   /** Files the page loaded so far (scripts, styles, the dictionary chunk). */
   loadedUrls?: () => string[];
+  /** Loads the chunks that are otherwise fetched on demand, so they count as "loaded" and get cached for offline play. */
+  warm?: () => Promise<unknown>;
 };
 
 const resourceUrls = (): string[] =>
@@ -20,11 +22,14 @@ export const registerServiceWorker = async ({
   base,
   container = typeof navigator === 'undefined' ? undefined : navigator.serviceWorker,
   loadedUrls = resourceUrls,
+  warm,
 }: RegisterDeps): Promise<boolean> => {
   if (!enabled || container === undefined) return false;
   try {
     await container.register(`${base}sw.js`, { scope: base, updateViaCache: 'none' });
     const ready = await container.ready;
+    // A failed download only means that chunk isn't cached; the rest still is.
+    await warm?.().catch(() => undefined);
     ready.active?.postMessage({ type: 'cache-assets', urls: loadedUrls() });
     return true;
   } catch {

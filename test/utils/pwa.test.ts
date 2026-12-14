@@ -15,6 +15,22 @@ describe('registerServiceWorker', () => {
     expect(postMessage).toHaveBeenCalledWith({ type: 'cache-assets', urls: ['a.js'] });
   });
 
+  it('loads the on-demand chunks first, so they are in the list of files to cache', async () => {
+    const { container, postMessage } = fakeContainer();
+    const order: string[] = [];
+    const warm = jest.fn(() => Promise.resolve().then(() => void order.push('warm')));
+    await registerServiceWorker({ enabled: true, base: '/', container, warm, loadedUrls: () => (order.push('urls'), []) });
+    expect(order).toEqual(['warm', 'urls']);
+    expect(postMessage).toHaveBeenCalled();
+  });
+
+  it('still caches what it has when an on-demand chunk fails to download', async () => {
+    const { container, postMessage } = fakeContainer();
+    const ok = await registerServiceWorker({ enabled: true, base: '/', container, warm: () => Promise.reject(new Error('x')), loadedUrls: () => ['a.js'] });
+    expect(ok).toBe(true);
+    expect(postMessage).toHaveBeenCalledWith({ type: 'cache-assets', urls: ['a.js'] });
+  });
+
   it('does nothing in development or without service workers', async () => {
     const { container, register } = fakeContainer();
     expect(await registerServiceWorker({ enabled: false, base: '/', container })).toBe(false);

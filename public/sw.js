@@ -1,12 +1,16 @@
 // Service worker: makes Word Builder installable and playable offline.
 //
-// - The page (index.html) is network first, so a new deploy is picked up on the next visit, with the cached copy used
-//   only when offline. Its hashed chunks always match what is deployed, so stale chunks are never served.
+// - The page (index.html) is network first, so a new deploy is picked up on the next visit. The cached copy is used when
+//   offline, and also when the network is so slow (more than PAGE_TIMEOUT_MS) that waiting would hang the app on a weak
+//   connection; the slow request still finishes in the background and refreshes the cache. Its hashed chunks always match
+//   what is deployed, so stale chunks are never served.
 // - Files under assets/ have a content hash in their name and never change: cache first.
 // - Other files of the app (icons, manifest): cache, refreshed in the background.
 // - Requests to other sites (the online dictionary) are left alone.
 // Bump VERSION when this file's caching rules change; old caches are then deleted.
-const VERSION = 'v1';
+const VERSION = 'v2';
+/** How long the page may take from the network before the cached copy is shown instead. */
+const PAGE_TIMEOUT_MS = 3500;
 const PAGES = `word-builder-pages-${VERSION}`;
 const ASSETS = `word-builder-assets-${VERSION}`;
 const MAX_ASSETS = 80;
@@ -37,15 +41,19 @@ const trimAssets = async () => {
   await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_ASSETS)).map((key) => cache.delete(key)));
 };
 
-const networkFirstPage = async (request) => {
+const networkFirstPage = async (request, event) => {
   const cache = await caches.open(PAGES);
-  try {
-    const response = await fetch(request);
+  const network = fetch(request).then(async (response) => {
     if (response.ok) await cache.put('./', response.clone());
     return response;
-  } catch {
-    return (await cache.match('./')) ?? Response.error();
-  }
+  });
+  const cached = await cache.match('./');
+  if (!cached) return network.catch(() => Response.error());
+  // A cached copy exists: it wins when the network fails or is too slow.
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), PAGE_TIMEOUT_MS));
+  // Keeps the worker alive until a slow request has refreshed the cache; its late failure is not an error.
+  event.waitUntil(network.catch(() => undefined));
+  return Promise.race([network.catch(() => cached), timeout]);
 };
 
 const cacheFirstAsset = async (request) => {
@@ -78,7 +86,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirstPage(request));
+    event.respondWith(networkFirstPage(request, event));
   } else if (url.pathname.includes('/assets/')) {
     event.respondWith(cacheFirstAsset(request));
   } else {

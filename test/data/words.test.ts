@@ -1,4 +1,4 @@
-import { BIG_WORDS, checkWordOnlineIfKnown, loadDictionary } from '../../src/data/words';
+import { BIG_WORDS, checkWordOnlineIfKnown, loadDictionary, warmLazyChunks } from '../../src/data/words';
 import { isPlainInflection } from '../../src/utils/inflections';
 import { canBuild } from '../../src/utils/letters';
 
@@ -79,5 +79,49 @@ describe('checkWordOnlineIfKnown', () => {
     globalThis.fetch = fetchMock as unknown as typeof fetch;
     expect(await checkWordOnlineIfKnown('potion')).toBe('found');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('loading the lazy chunks', () => {
+  afterEach(() => {
+    jest.dontMock('../../src/data/valid-words.json');
+    jest.dontMock('../../src/data/extra-words.json');
+  });
+
+  it('shares one download between callers', async () => {
+    expect(loadDictionary()).toBe(loadDictionary());
+  });
+
+  it('warms the chunks that are otherwise loaded on demand', async () => {
+    await expect(warmLazyChunks()).resolves.toHaveLength(2);
+  });
+
+  it('tries the dictionary again after a failed download', async () => {
+    await jest.isolateModulesAsync(async () => {
+      let broken = true;
+      jest.doMock('../../src/data/valid-words.json', () => {
+        if (broken) throw new Error('chunk failed');
+        return { __esModule: true, default: ['tea'] };
+      });
+      const { loadDictionary: load } = await import('../../src/data/words');
+      await expect(load()).rejects.toThrow('chunk failed');
+      broken = false;
+      expect((await load()).has('tea')).toBe(true);
+    });
+  });
+
+  it('tries the extra words again after a failed download', async () => {
+    await jest.isolateModulesAsync(async () => {
+      let broken = true;
+      jest.doMock('../../src/data/extra-words.json', () => {
+        if (broken) throw new Error('chunk failed');
+        return { __esModule: true, default: ['potion'] };
+      });
+      const { checkWordOnlineIfKnown: check } = await import('../../src/data/words');
+      globalThis.fetch = jest.fn(() => Promise.resolve({ status: 200 } as Response)) as unknown as typeof fetch;
+      await expect(check('potion')).rejects.toThrow('chunk failed');
+      broken = false;
+      expect(await check('potion')).toBe('found');
+    });
   });
 });
