@@ -88,7 +88,7 @@ describe('App with the big word "traveler"', () => {
 });
 
 describe('App settings', () => {
-  it('switches the theme and the round length, and remembers them for the tab', async () => {
+  it('switches the theme and the round length, and remembers them', async () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole('button', { name: 'Start' });
@@ -107,7 +107,7 @@ describe('App settings', () => {
     expect(document.documentElement.dataset['animations']).toBe('on');
     await user.click(screen.getByRole('switch', { name: /Animations/ }));
     expect(document.documentElement.dataset['animations']).toBe('off');
-    expect(JSON.parse(sessionStorage.getItem('word-builder:settings') as string)).toEqual({
+    expect(JSON.parse(localStorage.getItem('word-builder:settings') as string)).toEqual({
       theme: 'light',
       durationMinutes: 1,
       minWordLength: 3,
@@ -149,7 +149,7 @@ describe('App extras', () => {
     expect(screen.getByTestId('best')).toHaveTextContent('Best for this word: 0 · Best overall: 0');
     expect(screen.getByText('Game played')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Play again' }));
-    expect(JSON.parse(sessionStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
+    expect(JSON.parse(localStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
     expect(screen.getByText('Average words')).toBeInTheDocument();
     jest.useRealTimers();
   });
@@ -208,6 +208,6 @@ describe('App end game', () => {
     await user.click(screen.getByRole('button', { name: 'End game' }));
     await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
     expect(screen.getByRole('heading', { name: 'Round over!' })).toBeInTheDocument();
-    expect(JSON.parse(sessionStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
+    expect(JSON.parse(localStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
   });
 });

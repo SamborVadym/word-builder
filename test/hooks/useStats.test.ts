@@ -3,7 +3,7 @@ import { useStats } from '../../src/hooks/useStats';
 
 describe('useStats', () => {
   it('reads the stats and adds a finished round once', () => {
-    sessionStorage.setItem('word-builder:stats', JSON.stringify({ games: 1, totalWords: 4, best: 4 }));
+    localStorage.setItem('word-builder:stats', JSON.stringify({ games: 1, totalWords: 4, best: 4 }));
     const { result, rerender } = renderHook((props) => useStats(props), { initialProps: { finished: false, score: 0 } });
     expect(result.current).toEqual({ games: 1, totalWords: 4, best: 4 });
     rerender({ finished: true, score: 6 });

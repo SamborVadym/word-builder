@@ -71,6 +71,6 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenCalledWith({ animations: false });
     await user.click(screen.getByRole('switch', { name: /Sound/ }));
     expect(onChange).toHaveBeenCalledWith({ sound: true });
-    expect(screen.getByText('Settings are kept until you close this tab.')).toBeInTheDocument();
+    expect(screen.getByText('Your settings and progress are saved on this device.')).toBeInTheDocument();
   });
 });

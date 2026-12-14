@@ -38,7 +38,7 @@
       "error",
       {
         "name": "localStorage",
-        "message": "Use sessionStorage. localStorage is not used in this project."
+        "message": "Use persistentStorage() from src/utils/storage.ts (the only place allowed to touch localStorage) or sessionStorage."
       }
     ],
     "no-restricted-properties": [
@@ -46,12 +46,12 @@
       {
         "object": "window",
         "property": "localStorage",
-        "message": "Use sessionStorage. localStorage is not used in this project."
+        "message": "Use persistentStorage() from src/utils/storage.ts (the only place allowed to touch localStorage) or sessionStorage."
       },
       {
         "object": "globalThis",
         "property": "localStorage",
-        "message": "Use sessionStorage. localStorage is not used in this project."
+        "message": "Use persistentStorage() from src/utils/storage.ts (the only place allowed to touch localStorage) or sessionStorage."
       }
     ]
   },
@@ -63,6 +63,15 @@
       "env": {
         "jest": true
       },
+      "rules": {
+        "no-restricted-globals": "off",
+        "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": [
+        "src/utils/storage.ts"
+      ],
       "rules": {
         "no-restricted-globals": "off",
         "no-restricted-properties": "off"

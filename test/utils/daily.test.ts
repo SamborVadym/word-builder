@@ -54,21 +54,21 @@ describe('streak', () => {
     expect(dailyStatus(EMPTY_STREAK, '2026-12-15')).toEqual({ streak: 0, playedToday: false });
   });
 
-  it('is kept in sessionStorage', () => {
+  it('is kept in localStorage', () => {
     expect(readStreak()).toEqual(EMPTY_STREAK);
     recordDaily('2026-12-13');
     expect(recordDaily('2026-12-14')).toEqual({ lastDate: '2026-12-14', streak: 2 });
-    expect(JSON.parse(sessionStorage.getItem('word-builder:daily') as string)).toEqual({ lastDate: '2026-12-14', streak: 2 });
+    expect(JSON.parse(localStorage.getItem('word-builder:daily') as string)).toEqual({ lastDate: '2026-12-14', streak: 2 });
   });
 
   it('ignores corrupt storage and survives storage that throws', () => {
-    sessionStorage.setItem('word-builder:daily', '{oops');
+    localStorage.setItem('word-builder:daily', '{oops');
     expect(readStreak()).toEqual(EMPTY_STREAK);
-    sessionStorage.setItem('word-builder:daily', '3');
+    localStorage.setItem('word-builder:daily', '3');
     expect(readStreak()).toEqual(EMPTY_STREAK);
-    sessionStorage.setItem('word-builder:daily', JSON.stringify({ lastDate: '2026-12-13', streak: 0 }));
+    localStorage.setItem('word-builder:daily', JSON.stringify({ lastDate: '2026-12-13', streak: 0 }));
     expect(readStreak()).toEqual(EMPTY_STREAK);
-    sessionStorage.setItem('word-builder:daily', JSON.stringify({ lastDate: 5, streak: 2 }));
+    localStorage.setItem('word-builder:daily', JSON.stringify({ lastDate: 5, streak: 2 }));
     expect(readStreak()).toEqual(EMPTY_STREAK);
     const broken = {
       getItem: () => null,

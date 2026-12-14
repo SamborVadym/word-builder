@@ -21,7 +21,7 @@ export const useDailyStreak = ({ finished, daily, now = () => new Date() }: Args
     }
     if (!daily || saved.current) return;
     saved.current = true;
-    // oxlint-disable-next-line react/set-state-in-effect -- mirrors sessionStorage, which only an effect may write
+    // oxlint-disable-next-line react/set-state-in-effect -- mirrors localStorage, which only an effect may write
     setStreak(recordDaily(dateKey(nowRef.current())));
   }, [finished, daily]);
 

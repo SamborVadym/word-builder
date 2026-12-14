@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Settings } from '../types/settings';
 import { loadSettings, saveSettings } from '../utils/settings';
 
-/** Player settings, kept in sessionStorage; the theme and animations switch are applied to the page as `data-theme` and `data-animations`. */
+/** Player settings, kept in localStorage; the theme and animations switch are applied to the page as `data-theme` and `data-animations`. */
 export const useSettings = () => {
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
 

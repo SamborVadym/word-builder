@@ -1,4 +1,5 @@
 import type { Settings } from '../types/settings';
+import { persistentStorage } from './storage';
 
 export const DURATION_OPTIONS = [1, 3, 5] as const;
 export const MIN_LENGTH_OPTIONS = [3, 4, 5] as const;
@@ -25,7 +26,7 @@ export const parseSettings = (raw: unknown): Settings => {
   return { theme, durationMinutes, minWordLength, animations, sound };
 };
 
-export const loadSettings = (storage: Storage = sessionStorage): Settings => {
+export const loadSettings = (storage: Storage = persistentStorage()): Settings => {
   try {
     return parseSettings(JSON.parse(storage.getItem(KEY) ?? 'null'));
   } catch {
@@ -33,7 +34,7 @@ export const loadSettings = (storage: Storage = sessionStorage): Settings => {
   }
 };
 
-export const saveSettings = (settings: Settings, storage: Storage = sessionStorage): void => {
+export const saveSettings = (settings: Settings, storage: Storage = persistentStorage()): void => {
   try {
     storage.setItem(KEY, JSON.stringify(settings));
   } catch {

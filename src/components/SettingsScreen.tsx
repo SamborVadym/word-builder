@@ -93,7 +93,7 @@ export const SettingsScreen = ({ settings, onChange, onBack }: Props) => (
       ))}
     </fieldset>
 
-    <p className="text-sm text-slate-400">Settings are kept until you close this tab.</p>
+    <p className="text-sm text-slate-400">Your settings and progress are saved on this device.</p>
 
     <button
       type="button"
