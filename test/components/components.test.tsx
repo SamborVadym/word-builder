@@ -174,7 +174,7 @@ describe('ResultsScreen', () => {
         await userEvent.click(share);
         screen.getByRole('link', { name: 'Reddit' }).addEventListener('click', (event) => event.preventDefault());
         await userEvent.click(screen.getByRole('link', { name: 'Reddit' }));
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
       });
 
       it('copies the result first when Facebook is chosen, and tells the player to paste it', async () => {
