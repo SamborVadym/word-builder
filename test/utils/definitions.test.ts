@@ -101,7 +101,7 @@ describe('fetchDefinition', () => {
         }),
     );
     const pending = fetchDefinition('slow', { fetchFn, timeoutMs: 1000 });
-    jest.advanceTimersByTime(1000);
+    await jest.advanceTimersByTimeAsync(1000);
     expect(await pending).toEqual({ status: 'unavailable' });
     jest.useRealTimers();
   });
@@ -111,5 +111,20 @@ describe('fetchDefinition', () => {
     globalThis.fetch = respond(200) as unknown as typeof fetch;
     expect((await fetchDefinition('rare')).status).toBe('found');
     globalThis.fetch = original;
+  });
+});
+
+describe('the bundled definitions chunk', () => {
+  afterEach(() => jest.dontMock('../../src/data/big-word-definitions.json'));
+
+  it('falls back to the online dictionary when the chunk cannot be loaded', async () => {
+    await jest.isolateModulesAsync(async () => {
+      jest.doMock('../../src/data/big-word-definitions.json', () => {
+        throw new Error('chunk failed');
+      });
+      const { fetchDefinition: fetchIt } = await import('../../src/utils/definitions');
+      const result = await fetchIt('rare', { fetchFn: respond(200), storage: window.sessionStorage });
+      expect(result.status).toBe('found');
+    });
   });
 });
