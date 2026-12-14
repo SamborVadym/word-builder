@@ -2,7 +2,7 @@ import { useDialog } from '../hooks/useDialog';
 
 type Props = { onConfirm: () => void; onCancel: () => void };
 
-const button = 'rounded-lg px-4 py-2 font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60';
+const button = 'btn rounded-lg px-4 py-2';
 
 export const EndGameDialog = ({ onConfirm, onCancel }: Props) => {
   const dialog = useDialog(onCancel);
@@ -21,14 +21,14 @@ export const EndGameDialog = ({ onConfirm, onCancel }: Props) => {
         The timer is paused. If you leave, the round ends and you see your results.
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={onConfirm} className={`${button} bg-rose-400 text-slate-900 hover:brightness-110`}>
+        <button type="button" onClick={onConfirm} className={`${button} bg-rose-400 text-slate-900`}>
           Yes, leave
         </button>
         <button
           ref={dialog.cancelRef}
           type="button"
           onClick={onCancel}
-          className={`${button} bg-slate-700 text-slate-100 hover:brightness-110`}
+          className={`${button} btn-secondary bg-slate-700`}
         >
           No, keep playing
         </button>
