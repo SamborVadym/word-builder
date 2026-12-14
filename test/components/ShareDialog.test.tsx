@@ -3,12 +3,12 @@ import { ShareDialog } from '../../src/components/ShareDialog';
 import type { ShareStatus } from '../../src/types/share';
 
 describe('ShareDialog messages', () => {
-  const show = (copyStatus: ShareStatus, imageStatus: ShareStatus, pasteStatus: ShareStatus = 'idle', saveStatus: ShareStatus = 'idle', phone = false) =>
+  const show = (copyStatus: ShareStatus, imageStatus: ShareStatus, linkStatus: ShareStatus = 'idle', saveStatus: ShareStatus = 'idle', phone = false) =>
     render(
       <ShareDialog
         links={[]}
         copyStatus={copyStatus}
-        pasteStatus={pasteStatus}
+        linkStatus={linkStatus}
         imageStatus={imageStatus}
         saveStatus={saveStatus}
         phone={phone}
@@ -25,14 +25,19 @@ describe('ShareDialog messages', () => {
     expect(screen.getByText('Image saved as word-builder.png.')).toBeInTheDocument();
   });
 
-  it('tells the player to paste after the text was copied for a network that takes only the link', () => {
+  it('tells the player to paste once the text was copied and the network opened', () => {
     show('idle', 'idle', 'copied');
-    expect(screen.getByText('Result copied. Paste it into your post.')).toBeInTheDocument();
+    expect(screen.getByText('Result copied. Paste it into your post with Cmd+V (Ctrl+V on Windows).')).toBeInTheDocument();
   });
 
-  it('says so when that copy failed', () => {
+  it('says nothing was opened when the copy failed, and points to Copy text', () => {
     show('idle', 'idle', 'failed');
-    expect(screen.getByText(/Couldn't copy the result/)).toBeInTheDocument();
+    expect(screen.getByText(/Couldn't copy the result, so nothing was opened. Use "Copy text"/)).toBeInTheDocument();
+  });
+
+  it('says when the browser blocked the new tab', () => {
+    show('idle', 'idle', 'blocked');
+    expect(screen.getByText(/blocked the new tab/)).toBeInTheDocument();
   });
 
   it('says a saved picture was saved, and a failed save failed', () => {

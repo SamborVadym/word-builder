@@ -1,4 +1,4 @@
-import { copyText, prefersShareSheet, SHARE_URL, shareLinks, shareMessage, shareResult, shareText } from '../../src/utils/share';
+import { copyText, copyThenOpen, prefersShareSheet, SHARE_URL, shareLinks, shareMessage, shareResult, shareText } from '../../src/utils/share';
 
 describe('shareText', () => {
   it('says the word, the score and where to play', () => {
@@ -91,10 +91,6 @@ describe('shareMessage and shareLinks', () => {
     ]);
   });
 
-  it('marks only Facebook as a network that needs the text pasted', () => {
-    expect(shareLinks(content).filter((link) => link.pasteText).map((link) => link.id)).toEqual(['facebook']);
-  });
-
   it('never carries anything but the big word, the score and the link', () => {
     for (const link of shareLinks(content)) expect(decodeURIComponent(link.href)).not.toMatch(/missed/i);
   });
@@ -120,5 +116,64 @@ describe('copyText', () => {
     expect(writeText).toHaveBeenCalledWith('a');
     expect(await copyText('a', {})).toBe('failed');
     expect(await copyText('a', { clipboard: { writeText: () => Promise.reject(new Error('no')) } })).toBe('failed');
+  });
+});
+
+describe('copyThenOpen', () => {
+  const href = 'https://network.test/share';
+  const fakeTab = () => ({ close: jest.fn(), opener: {} as unknown, location: { href: '' } });
+  const setup = (copyOutcome: 'copied' | 'failed' = 'copied') => {
+    const calls: string[] = [];
+    const tab = fakeTab();
+    const open = jest.fn(() => (calls.push('open'), tab));
+    const copy = jest.fn(() => (calls.push('copy'), Promise.resolve(copyOutcome)));
+    const navigate = jest.fn();
+    return { calls, tab, open, copy, navigate, deps: { open, copy, navigate } as never };
+  };
+
+  it('opens the tab at once, copies, then sends the tab to the network', async () => {
+    const { calls, tab, open, copy, deps } = setup();
+    const pending = copyThenOpen(href, true, 'result', deps);
+    expect(calls).toEqual(['open', 'copy']); // both started inside the click, before anything is awaited
+    expect(await pending).toBe('copied');
+    expect(open).toHaveBeenCalledWith('about:blank', '_blank');
+    expect(copy).toHaveBeenCalledWith('result');
+    expect(tab.location.href).toBe(href);
+    expect(tab.opener).toBeNull();
+  });
+
+  it('opens nothing, and closes the empty tab, when the copy fails', async () => {
+    const { tab, navigate, deps } = setup('failed');
+    expect(await copyThenOpen(href, true, 'result', deps)).toBe('failed');
+    expect(tab.close).toHaveBeenCalled();
+    expect(tab.location.href).toBe('');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('says so when the browser blocks the new tab, and does not copy', async () => {
+    const copy = jest.fn();
+    expect(await copyThenOpen(href, true, 'result', { open: () => null, copy } as never)).toBe('blocked');
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it('hands an app link over to the app from this page, after the copy', async () => {
+    const { open, navigate, deps } = setup();
+    expect(await copyThenOpen('viber://forward?text=x', false, 'result', deps)).toBe('copied');
+    expect(open).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith('viber://forward?text=x');
+  });
+
+  it('does not open an app link when the copy fails', async () => {
+    const { navigate, deps } = setup('failed');
+    expect(await copyThenOpen('viber://forward?text=x', false, 'result', deps)).toBe('failed');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('uses the browser\'s window.open by default', async () => {
+    const tab = fakeTab();
+    const open = jest.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    expect(await copyThenOpen(href, true, 'result', { copy: () => Promise.resolve('copied') })).toBe('copied');
+    expect(open).toHaveBeenCalledWith('about:blank', '_blank');
+    open.mockRestore();
   });
 });

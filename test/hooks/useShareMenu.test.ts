@@ -55,21 +55,37 @@ describe('useShareMenu', () => {
     expect(result.current.open).toBe(true);
   });
 
-  it('keeps the menu open for Facebook (after copying) and closes it for the other networks', async () => {
-    jest.useFakeTimers();
+  it('runs the same flow for every network: copy first, open only if it worked, keep the menu open', async () => {
     const writeText = jest.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const tab = { close: jest.fn(), opener: {}, location: { href: '' } };
+    const open = jest.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
     const { result } = renderHook(() => useShareMenu(content));
-    const link = (id: 'facebook' | 'x') => result.current.links.find((l) => l.id === id) as (typeof result.current.links)[number];
     act(() => result.current.openMenu());
-    await act(async () => result.current.followLink(link('facebook')));
-    expect(writeText).toHaveBeenCalledTimes(1);
-    expect(result.current.open).toBe(true);
-    act(() => result.current.followLink(link('x')));
-    expect(result.current.open).toBe(true); // closes after the click has finished
-    act(() => jest.advanceTimersByTime(0));
-    expect(result.current.open).toBe(false);
+    for (const link of result.current.links.filter((l) => l.newTab)) {
+      tab.location.href = '';
+      const event = { preventDefault: jest.fn() };
+      await act(async () => result.current.followLink(link, event));
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(writeText).toHaveBeenLastCalledWith(expect.stringContaining('I found 9 of 38 words!'));
+      expect(tab.location.href).toBe(link.href);
+      expect(result.current.linkStatus).toBe('copied');
+      expect(result.current.open).toBe(true);
+    }
+    expect(open).toHaveBeenCalledTimes(5);
+    open.mockRestore();
     Reflect.deleteProperty(navigator, 'clipboard');
-    jest.useRealTimers();
+  });
+
+  it('opens nothing when the copy fails, for any network', async () => {
+    const tab = { close: jest.fn(), opener: {}, location: { href: '' } };
+    const open = jest.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    const { result } = renderHook(() => useShareMenu(content));
+    const telegram = result.current.links.find((l) => l.id === 'telegram') as (typeof result.current.links)[number];
+    await act(async () => result.current.followLink(telegram, { preventDefault: jest.fn() })); // jsdom: no clipboard
+    expect(result.current.linkStatus).toBe('failed');
+    expect(tab.close).toHaveBeenCalled();
+    expect(tab.location.href).toBe('');
+    open.mockRestore();
   });
 });

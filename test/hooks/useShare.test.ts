@@ -16,6 +16,14 @@ describe('useShare', () => {
     expect(result.current.status).toBe('idle');
   });
 
+  it('runs an action given for one run, and does nothing without any', async () => {
+    const { result } = renderHook(() => useShare());
+    await act(() => result.current.run());
+    expect(result.current.status).toBe('idle');
+    await act(() => result.current.run(() => Promise.resolve('blocked')));
+    expect(result.current.status).toBe('blocked');
+  });
+
   it('shows that an image was saved', async () => {
     const { result } = renderHook(() => useShare(() => Promise.resolve('downloaded')));
     await act(() => result.current.run());
