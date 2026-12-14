@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useBestScores } from '../hooks/useBestScores';
 import { useDailyStreak } from '../hooks/useDailyStreak';
+import { useFeedback } from '../hooks/useFeedback';
 import { useGame } from '../hooks/useGame';
 import { useStats } from '../hooks/useStats';
 import { GameScreen } from './GameScreen';
@@ -12,10 +13,13 @@ type Props = {
   durationSeconds: number;
   minLength: number;
   onPlayingChange?: (playing: boolean) => void;
+  sound: boolean;
+  animations: boolean;
 };
 
-export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange }: Props) => {
-  const game = useGame({ dictionary, durationSeconds, minLength });
+export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, sound, animations }: Props) => {
+  const feedback = useFeedback({ sound, animations });
+  const game = useGame({ dictionary, durationSeconds, minLength, onFeedback: feedback.play });
   const best = useBestScores({
     finished: game.phase === 'finished',
     bigWord: game.bigWord,
@@ -49,6 +53,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange }
         onTap={game.tap}
         onBackspace={game.backspace}
         onClear={game.clear}
+        shakeRef={feedback.shakeRef}
       />
     );
   }

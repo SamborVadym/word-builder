@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, type ChangeEvent, type FormEvent, type Ref } from 'react';
 import type { ValidationError } from '../types/game';
 import { errorMessage } from '../utils/validation';
 import { formatTime } from '../utils/time';
@@ -22,6 +22,8 @@ type Props = {
   onTap?: (index: number) => void;
   onBackspace?: () => void;
   onClear?: () => void;
+  /** The input row; shakes when a word is rejected. */
+  shakeRef?: Ref<HTMLDivElement>;
 };
 
 const LOW_TIME_SECONDS = 30;
@@ -44,6 +46,7 @@ export const GameScreen = ({
   onTap,
   onBackspace,
   onClear,
+  shakeRef,
 }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -75,7 +78,7 @@ export const GameScreen = ({
       </div>
 
       <form onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-2">
-        <div className="flex gap-2">
+        <div ref={shakeRef} className="flex gap-2">
           <input
             ref={inputRef}
             value={input}

@@ -103,6 +103,8 @@ describe('App settings', () => {
       theme: 'light',
       durationMinutes: 1,
       minWordLength: 3,
+      animations: true,
+      sound: true,
     });
 
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));

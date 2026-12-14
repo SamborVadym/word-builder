@@ -2,7 +2,13 @@ import type { Settings } from '../types/settings';
 
 export const DURATION_OPTIONS = [1, 3, 5] as const;
 export const MIN_LENGTH_OPTIONS = [3, 4, 5] as const;
-export const DEFAULT_SETTINGS: Settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3 };
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'dark',
+  durationMinutes: 3,
+  minWordLength: 3,
+  animations: true,
+  sound: true,
+};
 
 const KEY = 'word-builder:settings';
 
@@ -14,7 +20,9 @@ export const parseSettings = (raw: unknown): Settings => {
   const durationMinutes = DURATION_OPTIONS.find((option) => option === minutes) ?? DEFAULT_SETTINGS.durationMinutes;
   const minWordLength =
     MIN_LENGTH_OPTIONS.find((option) => option === value['minWordLength']) ?? DEFAULT_SETTINGS.minWordLength;
-  return { theme, durationMinutes, minWordLength };
+  const animations = typeof value['animations'] === 'boolean' ? value['animations'] : DEFAULT_SETTINGS.animations;
+  const sound = typeof value['sound'] === 'boolean' ? value['sound'] : DEFAULT_SETTINGS.sound;
+  return { theme, durationMinutes, minWordLength, animations, sound };
 };
 
 export const loadSettings = (storage: Storage = sessionStorage): Settings => {

@@ -18,7 +18,7 @@ describe('SettingsButton', () => {
 });
 
 describe('SettingsScreen', () => {
-  const settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3 } as const;
+  const settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3, animations: true, sound: false } as const;
 
   it('shows the current values', () => {
     render(<SettingsScreen settings={settings} onChange={jest.fn()} onBack={jest.fn()} />);
@@ -48,5 +48,18 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenCalledWith({ minWordLength: 4 });
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
     expect(onBack).toHaveBeenCalled();
+  });
+
+  it('switches animations and sound', async () => {
+    const onChange = jest.fn();
+    const user = userEvent.setup();
+    render(<SettingsScreen settings={settings} onChange={onChange} onBack={jest.fn()} />);
+    expect(screen.getByRole('switch', { name: /Animations/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: /Sound/ })).not.toBeChecked();
+    await user.click(screen.getByRole('switch', { name: /Animations/ }));
+    expect(onChange).toHaveBeenCalledWith({ animations: false });
+    await user.click(screen.getByRole('switch', { name: /Sound/ }));
+    expect(onChange).toHaveBeenCalledWith({ sound: true });
+    expect(screen.getByText('Settings are kept until you close this tab.')).toBeInTheDocument();
   });
 });
