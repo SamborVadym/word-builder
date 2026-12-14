@@ -280,3 +280,17 @@ describe('EndGameButton', () => {
     delete HTMLDialogElement.prototype.showModal;
   });
 });
+
+describe('ResultsScreen after End game', () => {
+  it('keeps the answers hidden', () => {
+    const props = { bigWord: 'teacher', words: ['tea'], possible: ['cheat', 'tea', 'ear'], onToggleShowAll: jest.fn(), onPlayAgain: jest.fn() };
+    const { rerender } = render(<ResultsScreen {...props} showAll={false} endedEarly />);
+    expect(screen.getByRole('heading', { name: 'Round over!' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show all words' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Missed words' })).not.toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Found words' })).toHaveTextContent('tea');
+    expect(screen.getByRole('button', { name: 'Play again' })).toBeInTheDocument();
+    rerender(<ResultsScreen {...props} showAll endedEarly />);
+    expect(screen.queryByRole('list', { name: 'All possible words' })).not.toBeInTheDocument();
+  });
+});
