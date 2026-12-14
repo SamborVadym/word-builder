@@ -3,8 +3,10 @@ import { encouragement } from '../utils/encouragement';
 import { resultWords, totalWords } from '../utils/possible';
 import type { DailyStatus } from '../types/daily';
 import type { ScoreUpdate } from '../types/scores';
+import type { Stats } from '../types/stats';
 import { AllWordsList } from './AllWordsList';
 import { DefinitionHint } from './DefinitionHint';
+import { StatsPanel } from './StatsPanel';
 import { WordList } from './WordList';
 
 type Props = {
@@ -14,6 +16,7 @@ type Props = {
   best?: ScoreUpdate | null;
   /** Set when this round was the daily word. */
   daily?: DailyStatus | null;
+  stats?: Stats | undefined;
   showAll: boolean;
   onToggleShowAll: () => void;
   onPlayAgain: () => void;
@@ -22,7 +25,17 @@ type Props = {
 const buttonClass =
   'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
 
-export const ResultsScreen = ({ bigWord, words, possible, best = null, daily = null, showAll, onToggleShowAll, onPlayAgain }: Props) => {
+export const ResultsScreen = ({
+  bigWord,
+  words,
+  possible,
+  best = null,
+  daily = null,
+  stats,
+  showAll,
+  onToggleShowAll,
+  onPlayAgain,
+}: Props) => {
   const longest = longestWord(words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
@@ -51,6 +64,7 @@ export const ResultsScreen = ({ bigWord, words, possible, best = null, daily = n
           {best.current.overall}
         </p>
       )}
+      {stats && <StatsPanel stats={stats} />}
       {longest !== null && (
         <p className="text-slate-400">
           Longest word: <strong className="text-slate-100">{longest}</strong>

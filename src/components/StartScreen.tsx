@@ -1,9 +1,12 @@
 import type { DailyStatus } from '../types/daily';
+import type { Stats } from '../types/stats';
+import { StatsPanel } from './StatsPanel';
 
 type Props = {
   minutes: number;
   minLength: number;
   daily?: DailyStatus | undefined;
+  stats?: Stats | undefined;
   onStart: () => void;
   onStartDaily?: (() => void) | undefined;
 };
@@ -11,7 +14,7 @@ type Props = {
 const buttonClass =
   'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
 
-export const StartScreen = ({ minutes, minLength, daily, onStart, onStartDaily }: Props) => (
+export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStartDaily }: Props) => (
   <section className="flex flex-col items-center gap-6 text-center">
     <p className="max-w-md text-lg text-slate-300">
       You get a big word. Build as many smaller words from its letters as you can in{' '}
@@ -40,5 +43,6 @@ export const StartScreen = ({ minutes, minLength, daily, onStart, onStartDaily }
         {daily.streak === 1 ? 'day' : 'days'}
       </p>
     )}
+    {stats && <StatsPanel stats={stats} />}
   </section>
 );
