@@ -137,6 +137,10 @@ describe('App extras', () => {
     act(() => jest.advanceTimersByTime(180_000));
     await waitFor(() => expect(screen.getByText("Time's up!")).toBeInTheDocument());
     expect(screen.getByTestId('best')).toHaveTextContent('Best for this word: 0 · Best overall: 0');
+    expect(screen.getByText('Game played')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Play again' }));
+    expect(JSON.parse(sessionStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
+    expect(screen.getByText('Average words')).toBeInTheDocument();
     jest.useRealTimers();
   });
 });

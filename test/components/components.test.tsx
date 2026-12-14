@@ -3,6 +3,7 @@ import { GameScreen } from '../../src/components/GameScreen';
 import { LetterTiles } from '../../src/components/LetterTiles';
 import { ResultsScreen } from '../../src/components/ResultsScreen';
 import { StartScreen } from '../../src/components/StartScreen';
+import { StatsPanel } from '../../src/components/StatsPanel';
 import { WordList } from '../../src/components/WordList';
 
 describe('LetterTiles', () => {
@@ -141,5 +142,28 @@ describe('daily word', () => {
     expect(screen.getByTestId('daily-streak')).toHaveTextContent('Streak: 2 days');
     rerender(<ResultsScreen {...props} />);
     expect(screen.queryByTestId('daily-streak')).not.toBeInTheDocument();
+  });
+});
+
+describe('StatsPanel', () => {
+  it('shows games played, average words and best score', () => {
+    const { container } = render(<StatsPanel stats={{ games: 3, totalWords: 10, best: 6 }} />);
+    expect(container.querySelector('dl[aria-label="Your stats"]')).toHaveTextContent('Games played3Average words3.3Best score6');
+  });
+
+  it('says "Game played" for one game and shows nothing before the first game', () => {
+    const { rerender, container } = render(<StatsPanel stats={{ games: 1, totalWords: 2, best: 2 }} />);
+    expect(screen.getByText('Game played')).toBeInTheDocument();
+    rerender(<StatsPanel stats={{ games: 0, totalWords: 0, best: 0 }} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('is on the start and results screens', () => {
+    const stats = { games: 2, totalWords: 8, best: 5 };
+    const { unmount } = render(<StartScreen minutes={3} minLength={3} stats={stats} onStart={jest.fn()} />);
+    expect(screen.getByText('Best score')).toBeInTheDocument();
+    unmount();
+    render(<ResultsScreen bigWord="teacher" words={[]} possible={[]} stats={stats} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.getByText('Average words')).toBeInTheDocument();
   });
 });
