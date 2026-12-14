@@ -6,6 +6,8 @@ import { LetterTiles } from '../../src/components/LetterTiles';
 import { ResultsScreen } from '../../src/components/ResultsScreen';
 import { StartScreen } from '../../src/components/StartScreen';
 import { StatsPanel } from '../../src/components/StatsPanel';
+import { StreakCalendar } from '../../src/components/StreakCalendar';
+import { streakCalendar } from '../../src/utils/daily';
 import { WordList } from '../../src/components/WordList';
 
 describe('LetterTiles', () => {
@@ -194,21 +196,21 @@ describe('daily word', () => {
   it('offers the daily word and shows the streak on the start screen', () => {
     const onStartDaily = jest.fn();
     const { rerender } = render(
-      <StartScreen minutes={3} minLength={3} daily={{ streak: 1, playedToday: false }} onStart={jest.fn()} onStartDaily={onStartDaily} />,
+      <StartScreen minutes={3} minLength={3} daily={{ streak: 1, playedToday: false, calendar: [] }} onStart={jest.fn()} onStartDaily={onStartDaily} />,
     );
     screen.getByRole('button', { name: 'Daily word' }).click();
     expect(onStartDaily).toHaveBeenCalled();
     expect(screen.getByTestId('daily-status')).toHaveTextContent('Daily streak: 1 day');
-    rerender(<StartScreen minutes={3} minLength={3} daily={{ streak: 3, playedToday: true }} onStart={jest.fn()} />);
+    rerender(<StartScreen minutes={3} minLength={3} daily={{ streak: 3, playedToday: true, calendar: [] }} onStart={jest.fn()} />);
     expect(screen.getByTestId('daily-status')).toHaveTextContent('Done for today! Daily streak: 3 days');
     expect(screen.queryByRole('button', { name: 'Daily word' })).not.toBeInTheDocument();
   });
 
   it('shows the streak after a daily round', () => {
     const props = { bigWord: 'teacher', words: [], possible: [], showAll: false, onToggleShowAll: jest.fn(), onPlayAgain: jest.fn() };
-    const { rerender } = render(<ResultsScreen {...props} daily={{ streak: 1, playedToday: true }} />);
+    const { rerender } = render(<ResultsScreen {...props} daily={{ streak: 1, playedToday: true, calendar: [] }} />);
     expect(screen.getByTestId('daily-streak')).toHaveTextContent('Daily word done! Streak: 1 day');
-    rerender(<ResultsScreen {...props} daily={{ streak: 2, playedToday: true }} />);
+    rerender(<ResultsScreen {...props} daily={{ streak: 2, playedToday: true, calendar: [] }} />);
     expect(screen.getByTestId('daily-streak')).toHaveTextContent('Streak: 2 days');
     rerender(<ResultsScreen {...props} />);
     expect(screen.queryByTestId('daily-streak')).not.toBeInTheDocument();
@@ -306,5 +308,29 @@ describe('keeping the phone keyboard open', () => {
     }
     await userEvent.click(screen.getByRole('button', { name: 'Letter A' }));
     expect(input).toHaveFocus();
+  });
+});
+
+describe('StreakCalendar', () => {
+  it('shows the played days, Monday first, and nothing before the first daily word', () => {
+    const days = streakCalendar(['2026-12-13', '2026-12-14'], '2026-12-15', 2);
+    const { rerender, container } = render(<StreakCalendar days={days} />);
+    expect(screen.getByText('Daily word, last 2 weeks')).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent).join('')).toBe('MTWTFSS');
+    expect(screen.getByRole('table', { name: 'Daily word, last 2 weeks' })).toBeInTheDocument();
+    const cells = screen.getAllByRole('cell');
+    expect(cells).toHaveLength(14);
+    expect(cells.filter((cell) => cell.dataset['played'] === 'true').map((cell) => cell.title)).toEqual(['2026-12-13', '2026-12-14']);
+    expect(screen.getByRole('cell', { name: '2026-12-15, today' }).firstElementChild).toHaveClass('ring-2');
+    expect(screen.getByRole('cell', { name: '2026-12-14, played' }).firstElementChild).toHaveClass('bg-amber-400');
+    expect(screen.getByRole('cell', { name: '2026-12-20' }).firstElementChild).toHaveClass('bg-transparent');
+    rerender(<StreakCalendar days={streakCalendar([], '2026-12-15', 2)} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('is on the start screen', () => {
+    const calendar = streakCalendar(['2026-12-14'], '2026-12-14');
+    render(<StartScreen minutes={3} minLength={3} daily={{ streak: 1, playedToday: true, calendar }} onStart={jest.fn()} />);
+    expect(screen.getByRole('table', { name: /Daily word, last 5 weeks/ })).toBeInTheDocument();
   });
 });
