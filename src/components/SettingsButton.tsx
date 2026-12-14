@@ -1,13 +1,24 @@
-type Props = { disabled: boolean; onClick: () => void };
+type Props = {
+  disabled: boolean;
+  /** Settings are open: the gear closes them again. */
+  open?: boolean;
+  onClick: () => void;
+};
 
-export const SettingsButton = ({ disabled, onClick }: Props) => (
+const titleFor = (disabled: boolean, open: boolean): string => {
+  if (disabled) return 'Finish the round to change settings';
+  return open ? 'Close settings' : 'Settings';
+};
+
+export const SettingsButton = ({ disabled, open = false, onClick }: Props) => (
   <button
     type="button"
     aria-label="Settings"
-    title={disabled ? 'Finish the round to change settings' : 'Settings'}
+    aria-pressed={open}
+    title={titleFor(disabled, open)}
     disabled={disabled}
     onClick={onClick}
-    className="btn btn-icon absolute right-4 top-4 p-2"
+    className={`btn btn-icon absolute right-4 top-4 p-2 ${open ? 'bg-slate-800 text-amber-400' : ''}`}
   >
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="3" />

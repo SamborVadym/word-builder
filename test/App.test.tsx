@@ -96,6 +96,11 @@ describe('App settings', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark');
 
     await user.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Settings' })); // the gear closes them again
+    expect(screen.queryByRole('heading', { name: 'Settings' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
     await user.click(screen.getByRole('radio', { name: 'Light' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Round length' }), '1');
     expect(document.documentElement.dataset['theme']).toBe('light');

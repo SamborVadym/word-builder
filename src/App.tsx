@@ -9,7 +9,7 @@ export const App = () => {
 
   return (
     <main className="relative mx-auto flex min-h-screen max-w-3xl flex-col items-center gap-8 px-4 py-10 text-slate-100">
-      <SettingsButton disabled={app.playing || app.page === 'settings'} onClick={app.openSettings} />
+      <SettingsButton disabled={app.playing} open={app.page === 'settings'} onClick={app.toggleSettings} />
       <h1 className="text-4xl font-bold tracking-tight text-amber-400">Word Builder</h1>
       {app.page === 'settings' && (
         <SettingsScreen settings={settings} onChange={app.updateSettings} onBack={app.closeSettings} />
