@@ -31,7 +31,6 @@ type Props = {
 
 const LOW_TIME_SECONDS = 30;
 
-const secondaryButton = 'btn btn-secondary rounded-lg px-4 py-2 font-normal';
 
 export const GameScreen = ({
   bigWord,
@@ -82,36 +81,49 @@ export const GameScreen = ({
 
       <form onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-2">
         <div ref={shakeRef} className="flex gap-2">
-          <input
-            ref={inputRef}
-            value={input}
-            onChange={onChange}
-            aria-label="Your word"
-            aria-invalid={error !== null}
-            autoCapitalize="none"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="Type or tap letters"
-            className="min-w-0 flex-1 rounded-lg bg-slate-800 px-4 py-3 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 focus:ring-amber-400"
-          />
-          <button
-            type="submit"
-            className="btn btn-primary rounded-lg px-5"
-          >
+          <div className="relative min-w-0 flex-1">
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={onChange}
+              aria-label="Your word"
+              aria-invalid={error !== null}
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="Type or tap letters"
+              className="w-full rounded-lg bg-slate-800 py-3 pr-11 pl-4 text-xl text-slate-100 lowercase outline-none ring-2 ring-slate-700 focus:ring-amber-400"
+            />
+            {onClear && input !== '' && (
+              <button
+                type="button"
+                onClick={onClear}
+                aria-label="Clear"
+                title="Clear"
+                className="btn btn-icon absolute top-1/2 right-2 h-8 w-8 -translate-y-1/2 text-lg"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            )}
+          </div>
+          {onBackspace && (
+            // Only on touch screens: a keyboard already has Backspace.
+            <button
+              type="button"
+              onClick={onBackspace}
+              disabled={input === ''}
+              aria-label="Delete last letter"
+              title="Delete last letter"
+              className="btn btn-secondary hidden rounded-lg px-4 text-xl ring-1 ring-slate-700 pointer-coarse:inline-flex"
+            >
+              <span aria-hidden="true">⌫</span>
+            </button>
+          )}
+          <button type="submit" className="btn btn-primary rounded-lg px-5">
             Add
           </button>
         </div>
-        {onBackspace && onClear && (
-          <div className="flex justify-center gap-2">
-            <button type="button" onClick={onBackspace} disabled={input === ''} aria-label="Delete last letter" className={secondaryButton}>
-              <span aria-hidden="true">⌫</span>
-            </button>
-            <button type="button" onClick={onClear} disabled={input === ''} className={secondaryButton}>
-              Clear
-            </button>
-          </div>
-        )}
         <p role="alert" className="min-h-6 text-rose-400">
           {error === null ? '' : errorMessage(error, minLength)}
         </p>

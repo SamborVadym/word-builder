@@ -95,6 +95,7 @@ describe('GameScreen', () => {
     const onClear = jest.fn();
     const { rerender } = render(<GameScreen {...props} onBackspace={onBackspace} onClear={onClear} />);
     expect(screen.getByRole('button', { name: 'Delete last letter' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
     rerender(<GameScreen {...props} input="te" onBackspace={onBackspace} onClear={onClear} />);
     await userEvent.click(screen.getByRole('button', { name: 'Delete last letter' }));
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
