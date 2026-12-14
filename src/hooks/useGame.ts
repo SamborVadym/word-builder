@@ -60,9 +60,12 @@ export const useGame = ({
   // Computed once per round (the big word only changes at the start).
   const possible = useMemo(() => possibleWords(state.bigWord, dictionary, state.minLength), [state.bigWord, dictionary, state.minLength]);
   const [showAll, setShowAll] = useState(false);
+  // "End game" pauses the clock and asks before finishing early, so a stray tap doesn't end the round.
+  const [confirmingEnd, setConfirmingEnd] = useState(false);
+  const [endedEarly, setEndedEarly] = useState(false);
 
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
-  const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish);
+  const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish, confirmingEnd);
 
   const updateInput = (change: (input: string) => string) =>
     setEntry((current) => {
@@ -73,6 +76,8 @@ export const useGame = ({
   const begin = (bigWord: string, isDaily: boolean) => {
     setEntry(EMPTY_ENTRY);
     setShowAll(false);
+    setConfirmingEnd(false);
+    setEndedEarly(false);
     setDaily(isDaily);
     dispatch({ type: 'start', bigWord, minLength });
   };
@@ -86,6 +91,8 @@ export const useGame = ({
     setEntry(EMPTY_ENTRY);
     setDaily(false);
     setShowAll(false);
+    setConfirmingEnd(false);
+    setEndedEarly(false);
     dispatch({ type: 'reset' });
   };
 
@@ -153,6 +160,16 @@ export const useGame = ({
     total: totalWords(possible, state.words),
     showAll,
     toggleShowAll,
+    confirmingEnd,
+    endedEarly,
+    askEnd: () => setConfirmingEnd(true),
+    cancelEnd: () => setConfirmingEnd(false),
+    /** Finishes the round now; it counts like a round that ran out of time. */
+    endNow: () => {
+      setConfirmingEnd(false);
+      setEndedEarly(true);
+      finish();
+    },
     start,
     startDaily,
     reset,

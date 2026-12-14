@@ -18,6 +18,8 @@ type Props = {
   best?: ScoreUpdate | null;
   /** Set when this round was the daily word. */
   daily?: DailyStatus | null;
+  /** The player pressed "End game" before the time ran out. */
+  endedEarly?: boolean;
   stats?: Stats | undefined;
   showAll: boolean;
   onToggleShowAll: () => void;
@@ -32,6 +34,7 @@ export const ResultsScreen = ({
   possible,
   best = null,
   daily = null,
+  endedEarly = false,
   stats,
   showAll,
   onToggleShowAll,
@@ -41,7 +44,7 @@ export const ResultsScreen = ({
   const missed = missedWords(possible, words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
-      <h2 className="text-2xl font-bold text-slate-100">Time's up!</h2>
+      <h2 className="text-2xl font-bold text-slate-100">{endedEarly ? 'Round over!' : "Time's up!"}</h2>
       {daily !== null && (
         <p className="font-semibold text-amber-400" data-testid="daily-streak">
           Daily word done! Streak: {daily.streak} {daily.streak === 1 ? 'day' : 'days'}

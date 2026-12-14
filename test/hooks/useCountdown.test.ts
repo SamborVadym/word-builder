@@ -33,3 +33,26 @@ describe('useCountdown', () => {
     expect(result.current).toBe(5);
   });
 });
+
+describe('useCountdown pause', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('stands still while paused and carries on from the same time', () => {
+    const onComplete = jest.fn();
+    const { result, rerender } = renderHook(({ paused }) => useCountdown(5, true, onComplete, paused), {
+      initialProps: { paused: false },
+    });
+    act(() => jest.advanceTimersByTime(2000));
+    expect(result.current).toBe(3);
+    rerender({ paused: true });
+    act(() => jest.advanceTimersByTime(60_000));
+    expect(result.current).toBe(3);
+    expect(onComplete).not.toHaveBeenCalled();
+    rerender({ paused: false });
+    act(() => jest.advanceTimersByTime(2000));
+    expect(result.current).toBe(1);
+    act(() => jest.advanceTimersByTime(1000));
+    expect(onComplete).toHaveBeenCalled();
+  });
+});

@@ -1,5 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { EndGameButton } from '../../src/components/EndGameButton';
 import { GameScreen } from '../../src/components/GameScreen';
 import { LetterTiles } from '../../src/components/LetterTiles';
 import { ResultsScreen } from '../../src/components/ResultsScreen';
@@ -34,6 +35,19 @@ describe('WordList', () => {
     expect(screen.getByText('Nothing')).toBeInTheDocument();
   });
 });
+
+const gameProps = {
+  bigWord: 'teacher',
+  minLength: 3,
+  words: ['tea'],
+  input: '',
+  error: null,
+  remaining: 20,
+  checking: false,
+  total: 10,
+  onChange: jest.fn(),
+  onSubmit: jest.fn(),
+};
 
 describe('GameScreen', () => {
   const props = {
@@ -220,5 +234,48 @@ describe('StatsPanel', () => {
     unmount();
     render(<ResultsScreen bigWord="teacher" words={[]} possible={[]} stats={stats} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByText('Average words')).toBeInTheDocument();
+  });
+});
+
+describe('EndGameButton', () => {
+  it('opens a dialog that asks before leaving', async () => {
+    const end = { confirming: false, onAsk: jest.fn(), onConfirm: jest.fn(), onCancel: jest.fn() };
+    const { rerender } = render(<GameScreen {...gameProps} end={end} />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'End game' }));
+    expect(end.onAsk).toHaveBeenCalled();
+    rerender(<GameScreen {...gameProps} end={{ ...end, confirming: true }} />);
+    expect(screen.getByRole('dialog', { name: 'Are you sure you want to leave?' })).toHaveTextContent('The timer is paused');
+    expect(screen.getByRole('button', { name: 'No, keep playing' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'No, keep playing' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, leave' }));
+    expect(end.onCancel).toHaveBeenCalledTimes(1);
+    expect(end.onConfirm).toHaveBeenCalled();
+  });
+
+  it('cancels on Esc and gives focus back', () => {
+    const onCancel = jest.fn();
+    const end = { confirming: false, onAsk: jest.fn(), onConfirm: jest.fn(), onCancel };
+    const { rerender } = render(<GameScreen {...gameProps} end={end} />);
+    const input = screen.getByRole('textbox', { name: 'Your word' });
+    expect(input).toHaveFocus();
+    rerender(<GameScreen {...gameProps} end={{ ...end, confirming: true }} />);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('open');
+    const cancel = new Event('cancel', { cancelable: true });
+    fireEvent(dialog, cancel);
+    expect(onCancel).toHaveBeenCalled();
+    expect(cancel.defaultPrevented).toBe(true);
+    rerender(<GameScreen {...gameProps} end={end} />);
+    expect(input).toHaveFocus();
+  });
+
+  it('opens as a modal where the browser can', () => {
+    const showModal = jest.fn();
+    HTMLDialogElement.prototype.showModal = showModal;
+    render(<EndGameButton confirming onAsk={jest.fn()} onConfirm={jest.fn()} onCancel={jest.fn()} />);
+    expect(showModal).toHaveBeenCalled();
+    // @ts-expect-error -- jsdom has no showModal; put it back the way it was
+    delete HTMLDialogElement.prototype.showModal;
   });
 });
