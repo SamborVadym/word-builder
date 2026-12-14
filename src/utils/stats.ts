@@ -1,11 +1,12 @@
 import type { Stats } from '../types/stats';
+import { persistentStorage } from './storage';
 
 const KEY = 'word-builder:stats';
 export const EMPTY_STATS: Stats = { games: 0, totalWords: 0, best: 0 };
 
 const count = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0);
 
-export const readStats = (storage: Storage = sessionStorage): Stats => {
+export const readStats = (storage: Storage = persistentStorage()): Stats => {
   try {
     const value: unknown = JSON.parse(storage.getItem(KEY) ?? 'null');
     if (typeof value !== 'object' || value === null) return EMPTY_STATS;
@@ -17,7 +18,7 @@ export const readStats = (storage: Storage = sessionStorage): Stats => {
 };
 
 /** Adds a finished round (its number of words) and returns the new stats. */
-export const recordGame = (score: number, storage: Storage = sessionStorage): Stats => {
+export const recordGame = (score: number, storage: Storage = persistentStorage()): Stats => {
   const previous = readStats(storage);
   const next: Stats = {
     games: previous.games + 1,

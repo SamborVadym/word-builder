@@ -3,7 +3,7 @@ import { useDailyStreak } from '../../src/hooks/useDailyStreak';
 
 describe('useDailyStreak', () => {
   it('counts a finished daily round once, and ignores random rounds', () => {
-    sessionStorage.setItem('word-builder:daily', JSON.stringify({ lastDate: '2026-12-13', streak: 2 }));
+    localStorage.setItem('word-builder:daily', JSON.stringify({ lastDate: '2026-12-13', streak: 2 }));
     const now = () => new Date(2026, 11, 14, 10);
     const { result, rerender } = renderHook((props) => useDailyStreak({ ...props, now }), {
       initialProps: { finished: false, daily: false },

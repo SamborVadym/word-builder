@@ -1,4 +1,5 @@
 import type { ScoreUpdate, Scores } from '../types/scores';
+import { persistentStorage } from './storage';
 
 const KEY = 'word-builder:best-scores';
 const EMPTY: Scores = { overall: 0, words: {} };
@@ -8,7 +9,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 /** Best scores are kept per rule set (round length and minimum word length), because those change what is possible. */
 export const scopeKey = (durationMinutes: number, minWordLength: number): string => `${durationMinutes}m-min${minWordLength}`;
 
-export const readScores = (scope: string, storage: Storage = sessionStorage): Scores => {
+export const readScores = (scope: string, storage: Storage = persistentStorage()): Scores => {
   try {
     const all: unknown = JSON.parse(storage.getItem(KEY) ?? '{}');
     const entry = isRecord(all) ? all[scope] : undefined;
@@ -26,7 +27,7 @@ export const recordScore = (
   scope: string,
   bigWord: string,
   score: number,
-  storage: Storage = sessionStorage,
+  storage: Storage = persistentStorage(),
 ): ScoreUpdate => {
   const previous = readScores(scope, storage);
   const before = previous.words[bigWord] ?? 0;

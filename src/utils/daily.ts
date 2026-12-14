@@ -1,4 +1,5 @@
 import type { DailyStatus, DailyStreak } from '../types/daily';
+import { persistentStorage } from './storage';
 
 const KEY = 'word-builder:daily';
 export const EMPTY_STREAK: DailyStreak = { lastDate: null, streak: 0 };
@@ -42,7 +43,7 @@ export const dailyStatus = ({ lastDate, streak }: DailyStreak, today: string): D
   playedToday: lastDate === today,
 });
 
-export const readStreak = (storage: Storage = sessionStorage): DailyStreak => {
+export const readStreak = (storage: Storage = persistentStorage()): DailyStreak => {
   try {
     const value: unknown = JSON.parse(storage.getItem(KEY) ?? 'null');
     if (typeof value !== 'object' || value === null) return EMPTY_STREAK;
@@ -55,7 +56,7 @@ export const readStreak = (storage: Storage = sessionStorage): DailyStreak => {
 };
 
 /** Saves a finished daily round and returns the new streak. */
-export const recordDaily = (today: string, storage: Storage = sessionStorage): DailyStreak => {
+export const recordDaily = (today: string, storage: Storage = persistentStorage()): DailyStreak => {
   const next = advanceStreak(readStreak(storage), today);
   try {
     storage.setItem(KEY, JSON.stringify(next));

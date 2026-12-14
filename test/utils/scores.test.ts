@@ -30,9 +30,9 @@ describe('scores', () => {
   });
 
   it('ignores corrupt storage and survives storage that throws', () => {
-    sessionStorage.setItem('word-builder:best-scores', '{oops');
+    localStorage.setItem('word-builder:best-scores', '{oops');
     expect(readScores('s')).toEqual({ overall: 0, words: {} });
-    sessionStorage.setItem('word-builder:best-scores', JSON.stringify({ s: { overall: 'x', words: { a: 'b', c: 2 } }, t: 5 }));
+    localStorage.setItem('word-builder:best-scores', JSON.stringify({ s: { overall: 'x', words: { a: 'b', c: 2 } }, t: 5 }));
     expect(readScores('s')).toEqual({ overall: 0, words: { c: 2 } });
     expect(readScores('t')).toEqual({ overall: 0, words: {} });
     const broken = {
@@ -45,7 +45,7 @@ describe('scores', () => {
   });
 
   it('starts over when the stored value is not an object', () => {
-    sessionStorage.setItem('word-builder:best-scores', '[]');
+    localStorage.setItem('word-builder:best-scores', '[]');
     expect(recordScore('s', 'w', 3).current.overall).toBe(3);
   });
 });

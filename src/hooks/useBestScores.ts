@@ -13,13 +13,13 @@ export const useBestScores = ({ finished, bigWord, score, durationMinutes, minWo
   useEffect(() => {
     if (!finished) {
       saved.current = false;
-      // oxlint-disable-next-line react/set-state-in-effect -- mirrors sessionStorage, which only an effect may write
+      // oxlint-disable-next-line react/set-state-in-effect -- mirrors localStorage, which only an effect may write
       setUpdate(null);
       return;
     }
     if (saved.current) return;
     saved.current = true;
-    // oxlint-disable-next-line react/set-state-in-effect -- mirrors sessionStorage, which only an effect may write
+    // oxlint-disable-next-line react/set-state-in-effect -- mirrors localStorage, which only an effect may write
     setUpdate(recordScore(scopeKey(durationMinutes, minWordLength), bigWord, score));
   }, [finished, bigWord, score, durationMinutes, minWordLength]);
 

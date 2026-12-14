@@ -9,7 +9,7 @@ describe('stats', () => {
     expect(recordGame(10)).toEqual({ games: 1, totalWords: 10, best: 10 });
     expect(recordGame(5)).toEqual({ games: 2, totalWords: 15, best: 10 });
     expect(readStats()).toEqual({ games: 2, totalWords: 15, best: 10 });
-    expect(JSON.parse(sessionStorage.getItem('word-builder:stats') as string)).toEqual({ games: 2, totalWords: 15, best: 10 });
+    expect(JSON.parse(localStorage.getItem('word-builder:stats') as string)).toEqual({ games: 2, totalWords: 15, best: 10 });
   });
 
   it('works out the average to one decimal place', () => {
@@ -18,11 +18,11 @@ describe('stats', () => {
   });
 
   it('ignores corrupt storage and survives storage that throws', () => {
-    sessionStorage.setItem('word-builder:stats', '{oops');
+    localStorage.setItem('word-builder:stats', '{oops');
     expect(readStats()).toEqual(EMPTY_STATS);
-    sessionStorage.setItem('word-builder:stats', '5');
+    localStorage.setItem('word-builder:stats', '5');
     expect(readStats()).toEqual(EMPTY_STATS);
-    sessionStorage.setItem('word-builder:stats', JSON.stringify({ games: 2, totalWords: 'x', best: -1 }));
+    localStorage.setItem('word-builder:stats', JSON.stringify({ games: 2, totalWords: 'x', best: -1 }));
     expect(readStats()).toEqual({ games: 2, totalWords: 0, best: 0 });
     const broken = {
       getItem: () => null,

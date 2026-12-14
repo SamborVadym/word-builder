@@ -16,7 +16,7 @@ export const useStats = ({ finished, score }: Args): Stats => {
     }
     if (saved.current) return;
     saved.current = true;
-    // oxlint-disable-next-line react/set-state-in-effect -- mirrors sessionStorage, which only an effect may write
+    // oxlint-disable-next-line react/set-state-in-effect -- mirrors localStorage, which only an effect may write
     setStats(recordGame(score));
   }, [finished, score]);
 
