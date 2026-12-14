@@ -28,8 +28,7 @@ type Props = {
 
 const LOW_TIME_SECONDS = 30;
 
-const secondaryButton =
-  'touch-manipulation rounded-lg bg-slate-800 px-4 py-2 text-slate-100 hover:bg-slate-700 disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300';
+const secondaryButton = 'btn btn-secondary rounded-lg px-4 py-2 font-normal';
 
 export const GameScreen = ({
   bigWord,
@@ -94,7 +93,7 @@ export const GameScreen = ({
           />
           <button
             type="submit"
-            className="rounded-lg bg-amber-400 px-5 font-bold text-slate-900 hover:bg-amber-300"
+            className="btn btn-primary rounded-lg px-5"
           >
             Add
           </button>

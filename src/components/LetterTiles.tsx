@@ -10,7 +10,7 @@ type Props = {
 };
 
 const tileClass = (used: boolean) =>
-  `flex h-11 w-8 items-center justify-center rounded-lg text-xl font-bold uppercase transition-colors sm:h-12 sm:w-10 sm:text-2xl ${
+  `flex h-11 w-8 items-center justify-center rounded-lg text-xl font-bold uppercase sm:h-12 sm:w-10 sm:text-2xl ${
     used ? 'bg-slate-700 text-slate-500' : 'bg-amber-400 text-slate-900'
   }`;
 
@@ -28,7 +28,7 @@ export const LetterTiles = ({ bigWord, input, picked = [], onTap }: Props) => {
                 aria-label={`Letter ${letter.toUpperCase()}`}
                 disabled={isUsed}
                 onClick={() => onTap(index)}
-                className={`${tileClass(isUsed)} touch-manipulation select-none enabled:hover:bg-amber-300 enabled:active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200`}
+                className={`btn ${tileClass(isUsed)} disabled:cursor-default disabled:opacity-100`}
               >
                 {letter}
               </button>

@@ -27,7 +27,7 @@ export const SettingsScreen = ({ settings, onChange, onBack }: Props) => (
         {THEMES.map(({ value, label }) => (
           <label
             key={value}
-            className="flex flex-1 cursor-pointer items-center justify-center rounded-lg bg-slate-800 px-4 py-2 text-slate-300 ring-1 ring-slate-700 has-checked:text-slate-100 has-checked:ring-2 has-checked:ring-amber-400 has-focus-visible:ring-2 has-focus-visible:ring-amber-300"
+            className="flex flex-1 cursor-pointer items-center justify-center rounded-lg bg-slate-800 px-4 py-2 text-slate-300 ring-1 ring-slate-700 transition-colors hover:bg-slate-700 hover:text-slate-100 has-checked:text-slate-100 has-checked:ring-2 has-checked:ring-amber-400 has-focus-visible:ring-2 has-focus-visible:ring-amber-300"
           >
             <input
               type="radio"
@@ -98,7 +98,7 @@ export const SettingsScreen = ({ settings, onChange, onBack }: Props) => (
     <button
       type="button"
       onClick={onBack}
-      className="self-start rounded-xl bg-amber-400 px-6 py-2 font-bold text-slate-900 hover:bg-amber-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50"
+      className="btn btn-primary self-start rounded-xl px-6 py-2"
     >
       Back to the game
     </button>
