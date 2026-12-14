@@ -7,7 +7,7 @@ export const SettingsButton = ({ disabled, onClick }: Props) => (
     title={disabled ? 'Finish the round to change settings' : 'Settings'}
     disabled={disabled}
     onClick={onClick}
-    className="absolute right-4 top-4 rounded-full p-2 text-slate-400 hover:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-slate-400"
+    className="btn btn-icon absolute right-4 top-4 p-2"
   >
     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="3" />

@@ -11,8 +11,7 @@ type Props = {
   onStartDaily?: (() => void) | undefined;
 };
 
-const buttonClass =
-  'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
+const buttonClass = 'btn rounded-xl px-8 py-3 text-xl';
 
 export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStartDaily }: Props) => (
   <section className="flex flex-col items-center gap-6 text-center">
@@ -27,11 +26,11 @@ export const StartScreen = ({ minutes, minLength, daily, stats, onStart, onStart
       <li>Type the word, or tap the letter tiles</li>
     </ul>
     <div className="flex flex-wrap justify-center gap-3">
-      <button type="button" onClick={onStart} className={`${buttonClass} bg-amber-400 text-slate-900 hover:bg-amber-300`}>
+      <button type="button" onClick={onStart} className={`${buttonClass} btn-primary`}>
         Start
       </button>
       {onStartDaily && (
-        <button type="button" onClick={onStartDaily} className={`${buttonClass} bg-slate-800 text-slate-100 hover:bg-slate-700`}>
+        <button type="button" onClick={onStartDaily} className={`${buttonClass} btn-secondary`}>
           Daily word
         </button>
       )}

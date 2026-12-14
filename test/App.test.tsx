@@ -99,11 +99,14 @@ describe('App settings', () => {
     await user.click(screen.getByRole('radio', { name: 'Light' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Round length' }), '1');
     expect(document.documentElement.dataset['theme']).toBe('light');
+    expect(document.documentElement.dataset['animations']).toBe('on');
+    await user.click(screen.getByRole('switch', { name: /Animations/ }));
+    expect(document.documentElement.dataset['animations']).toBe('off');
     expect(JSON.parse(sessionStorage.getItem('word-builder:settings') as string)).toEqual({
       theme: 'light',
       durationMinutes: 1,
       minWordLength: 3,
-      animations: true,
+      animations: false,
       sound: true,
     });
 

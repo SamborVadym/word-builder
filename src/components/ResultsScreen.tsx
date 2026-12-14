@@ -24,8 +24,7 @@ type Props = {
   onPlayAgain: () => void;
 };
 
-const buttonClass =
-  'rounded-xl px-8 py-3 text-xl font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/50';
+const buttonClass = 'btn rounded-xl px-8 py-3 text-xl';
 
 export const ResultsScreen = ({
   bigWord,
@@ -83,11 +82,11 @@ export const ResultsScreen = ({
           type="button"
           onClick={onToggleShowAll}
           aria-pressed={showAll}
-          className={`${buttonClass} bg-slate-800 text-slate-100 hover:bg-slate-700`}
+          className={`${buttonClass} btn-secondary`}
         >
           {showAll ? 'Show only my words' : 'Show all words'}
         </button>
-        <button type="button" onClick={onPlayAgain} className={`${buttonClass} bg-amber-400 text-slate-900 hover:bg-amber-300`}>
+        <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
           Play again
         </button>
       </div>
