@@ -188,6 +188,23 @@ describe('useGame', () => {
     expect(onFeedback.mock.calls.map(([kind]) => kind)).toEqual(['accept', 'reject', 'finish']);
   });
 
+  it('ends the round early after a confirm', () => {
+    const { result } = renderHook(() => useGame(options));
+    act(() => result.current.start());
+    act(() => result.current.askEnd());
+    expect(result.current.confirmingEnd).toBe(true);
+    act(() => result.current.cancelEnd());
+    expect(result.current.confirmingEnd).toBe(false);
+    expect(result.current.phase).toBe('playing');
+    act(() => result.current.askEnd());
+    act(() => result.current.endNow());
+    expect(result.current.phase).toBe('finished');
+    expect(result.current.confirmingEnd).toBe(false);
+    expect(result.current.endedEarly).toBe(true);
+    act(() => result.current.reset());
+    expect(result.current.endedEarly).toBe(false);
+  });
+
   it('ignores an empty submit', () => {
     const { result } = renderHook(() => useGame(options));
     act(() => result.current.start());

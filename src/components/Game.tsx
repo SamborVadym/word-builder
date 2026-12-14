@@ -54,6 +54,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         onBackspace={game.backspace}
         onClear={game.clear}
         shakeRef={feedback.shakeRef}
+        end={{ confirming: game.confirmingEnd, onAsk: game.askEnd, onConfirm: game.endNow, onCancel: game.cancelEnd }}
       />
     );
   }
@@ -65,6 +66,7 @@ export const Game = ({ dictionary, durationSeconds, minLength, onPlayingChange, 
         possible={game.possible}
         best={best}
         daily={game.daily ? daily : null}
+        endedEarly={game.endedEarly}
         stats={stats}
         showAll={game.showAll}
         onToggleShowAll={game.toggleShowAll}

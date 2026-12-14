@@ -35,6 +35,19 @@ describe('WordList', () => {
   });
 });
 
+const gameProps = {
+  bigWord: 'teacher',
+  minLength: 3,
+  words: ['tea'],
+  input: '',
+  error: null,
+  remaining: 20,
+  checking: false,
+  total: 10,
+  onChange: jest.fn(),
+  onSubmit: jest.fn(),
+};
+
 describe('GameScreen', () => {
   const props = {
     bigWord: 'teacher',
@@ -220,5 +233,20 @@ describe('StatsPanel', () => {
     unmount();
     render(<ResultsScreen bigWord="teacher" words={[]} possible={[]} stats={stats} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByText('Average words')).toBeInTheDocument();
+  });
+});
+
+describe('EndGameButton', () => {
+  it('asks before ending the round', async () => {
+    const end = { confirming: false, onAsk: jest.fn(), onConfirm: jest.fn(), onCancel: jest.fn() };
+    const { rerender } = render(<GameScreen {...gameProps} end={end} />);
+    await userEvent.click(screen.getByRole('button', { name: 'End game' }));
+    expect(end.onAsk).toHaveBeenCalled();
+    rerender(<GameScreen {...gameProps} end={{ ...end, confirming: true }} />);
+    expect(screen.getByRole('group', { name: 'End the round' })).toHaveTextContent('End the round now?');
+    await userEvent.click(screen.getByRole('button', { name: 'Keep playing' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, end it' }));
+    expect(end.onCancel).toHaveBeenCalled();
+    expect(end.onConfirm).toHaveBeenCalled();
   });
 });

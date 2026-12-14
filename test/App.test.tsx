@@ -182,3 +182,19 @@ describe('App daily word', () => {
     jest.useRealTimers();
   });
 });
+
+describe('App end game', () => {
+  it('ends the round early and counts it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(screen.getByRole('button', { name: 'Keep playing' }));
+    expect(screen.getByRole('timer')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'End game' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, end it' }));
+    expect(screen.getByRole('heading', { name: 'Round over!' })).toBeInTheDocument();
+    expect(screen.getByTestId('best')).toBeInTheDocument();
+    expect(JSON.parse(sessionStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
+  });
+});

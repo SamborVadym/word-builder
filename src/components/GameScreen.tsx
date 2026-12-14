@@ -3,6 +3,7 @@ import type { ValidationError } from '../types/game';
 import { errorMessage } from '../utils/validation';
 import { formatTime } from '../utils/time';
 import { DefinitionHint } from './DefinitionHint';
+import { EndGameButton } from './EndGameButton';
 import { LetterTiles } from './LetterTiles';
 import { WordList } from './WordList';
 
@@ -24,6 +25,8 @@ type Props = {
   onClear?: () => void;
   /** The input row; shakes when a word is rejected. */
   shakeRef?: Ref<HTMLDivElement>;
+  /** "End game": finish the round early, after a confirm. */
+  end?: { confirming: boolean; onAsk: () => void; onConfirm: () => void; onCancel: () => void } | undefined;
 };
 
 const LOW_TIME_SECONDS = 30;
@@ -46,6 +49,7 @@ export const GameScreen = ({
   onBackspace,
   onClear,
   shakeRef,
+  end,
 }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -117,6 +121,8 @@ export const GameScreen = ({
       </form>
 
       <WordList words={words} emptyText="Your words will show up here" />
+
+      {end && <EndGameButton {...end} />}
     </section>
   );
 };
