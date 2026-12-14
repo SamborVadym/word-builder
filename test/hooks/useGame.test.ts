@@ -118,6 +118,64 @@ describe('useGame', () => {
     expect(result.current.daily).toBe(false);
   });
 
+  describe('tapping letter tiles', () => {
+    it('builds a word from taps and submits it', () => {
+      const { result } = renderHook(() => useGame(options));
+      act(() => result.current.start());
+      // teacher: t0 e1 a2 c3 h4 e5 r6
+      act(() => result.current.tap(0));
+      act(() => result.current.tap(5));
+      act(() => result.current.tap(2));
+      expect(result.current.input).toBe('tea');
+      expect(result.current.picked).toEqual([0, 5, 2]);
+      act(() => result.current.tap(0));
+      expect(result.current.input).toBe('tea');
+      act(() => result.current.handleSubmit(submit));
+      expect(result.current.words).toEqual(['tea']);
+      expect(result.current.picked).toEqual([]);
+    });
+
+    it('keeps every letter of quick taps that land in one render', () => {
+      const { result } = renderHook(() => useGame(options));
+      act(() => result.current.start());
+      act(() => {
+        result.current.tap(0);
+        result.current.tap(1);
+        result.current.tap(0);
+      });
+      expect(result.current.input).toBe('te');
+      expect(result.current.picked).toEqual([0, 1]);
+    });
+
+    it('clears an error when a tile is tapped', () => {
+      const { result } = renderHook(() => useGame(options));
+      act(() => result.current.start());
+      act(() => result.current.handleChange(change('x')));
+      act(() => result.current.handleChange(change('xy!')));
+      expect(result.current.error).toBe('non-english');
+      act(() => result.current.clear());
+      act(() => result.current.handleChange(change('я')));
+      expect(result.current.error).toBe('non-english');
+      act(() => result.current.tap(1));
+      expect(result.current.error).toBeNull();
+    });
+
+    it('deletes the last letter and clears the input', () => {
+      const { result } = renderHook(() => useGame(options));
+      act(() => result.current.start());
+      act(() => result.current.tap(1));
+      act(() => result.current.tap(5));
+      act(() => result.current.backspace());
+      expect(result.current.input).toBe('e');
+      expect(result.current.picked).toEqual([1]);
+      act(() => result.current.handleChange(change('et')));
+      expect(result.current.picked).toEqual([1]);
+      act(() => result.current.clear());
+      expect(result.current.input).toBe('');
+      expect(result.current.picked).toEqual([]);
+    });
+  });
+
   it('ignores an empty submit', () => {
     const { result } = renderHook(() => useGame(options));
     act(() => result.current.start());

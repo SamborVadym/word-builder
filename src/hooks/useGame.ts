@@ -3,7 +3,7 @@ import { BIG_WORDS, checkWordOnlineIfKnown } from '../data/words';
 import { GAME_DURATION_SECONDS, MIN_WORD_LENGTH } from '../utils/config';
 import { dailyWord, dateKey } from '../utils/daily';
 import { gameReducer, initialGameState } from '../utils/game';
-import { sanitizeInput } from '../utils/letters';
+import { keepPicked, sanitizeInput, tapTile } from '../utils/letters';
 import type { LookupResult } from '../types/network';
 import { possibleWords, totalWords } from '../utils/possible';
 import { pickRandom } from '../utils/random';
@@ -22,6 +22,10 @@ type Options = {
   now?: () => Date;
 };
 
+type Entry = { input: string; picked: number[] };
+
+const EMPTY_ENTRY: Entry = { input: '', picked: [] };
+
 /** Solo game state. A multiplayer mode can reuse the reducer and swap where the big word and timer come from. */
 export const useGame = ({
   dictionary,
@@ -33,7 +37,10 @@ export const useGame = ({
   now = () => new Date(),
 }: Options) => {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
-  const [input, setInput] = useState('');
+  // What the player is building. `picked` holds the tapped tiles, by index, so the tapped tile (not just the first one
+  // with that letter) shows as used. Updated as one value, so quick taps never read a stale input.
+  const [entry, setEntry] = useState<Entry>(EMPTY_ENTRY);
+  const { input, picked } = entry;
   const [pending, setPending] = useState(0);
   // Whether this round is the shared daily word (it counts for the streak).
   const [daily, setDaily] = useState(false);
@@ -45,8 +52,14 @@ export const useGame = ({
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
   const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish);
 
+  const updateInput = (change: (input: string) => string) =>
+    setEntry((current) => {
+      const next = change(current.input);
+      return { input: next, picked: keepPicked(state.bigWord, next, current.picked) };
+    });
+
   const begin = (bigWord: string, isDaily: boolean) => {
-    setInput('');
+    setEntry(EMPTY_ENTRY);
     setShowAll(false);
     setDaily(isDaily);
     dispatch({ type: 'start', bigWord, minLength });
@@ -58,7 +71,7 @@ export const useGame = ({
   const startDaily = () => begin(dailyWord(dateKey(now()), bigWords), true);
 
   const reset = () => {
-    setInput('');
+    setEntry(EMPTY_ENTRY);
     setDaily(false);
     setShowAll(false);
     dispatch({ type: 'reset' });
@@ -69,10 +82,20 @@ export const useGame = ({
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
     const cleaned = sanitizeInput(raw);
-    setInput(cleaned);
+    updateInput(() => cleaned);
     // Anything but a-z is dropped; tell the player instead of silently ignoring the key (e.g. Ukrainian layout).
     dispatch({ type: cleaned.length < raw.length ? 'badCharacters' : 'clearError' });
   };
+
+  /** Tap a letter tile to add its letter (for touch screens); a used tile does nothing. */
+  const tap = (index: number) => {
+    setEntry((current) => tapTile(state.bigWord, current.input, current.picked, index) ?? current);
+    dispatch({ type: 'clearError' });
+  };
+
+  const backspace = () => updateInput((value) => value.slice(0, -1));
+
+  const clear = () => updateInput(() => '');
 
   const verifyOnline = async (word: string, bigWord: string) => {
     setPending((count) => count + 1);
@@ -89,7 +112,7 @@ export const useGame = ({
     event.preventDefault();
     if (input === '') return;
     const word = input;
-    setInput('');
+    setEntry(EMPTY_ENTRY);
     const result = validateWord({ word, bigWord: state.bigWord, found: state.words,
       dictionary,
       minLength: state.minLength,
@@ -110,6 +133,7 @@ export const useGame = ({
     words: state.words,
     error: state.error,
     input,
+    picked,
     remaining,
     checking: pending > 0,
     possible,
@@ -122,5 +146,8 @@ export const useGame = ({
     reset,
     handleChange,
     handleSubmit,
+    tap,
+    backspace,
+    clear,
   };
 };

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { GameScreen } from '../../src/components/GameScreen';
 import { LetterTiles } from '../../src/components/LetterTiles';
 import { ResultsScreen } from '../../src/components/ResultsScreen';
@@ -11,6 +12,17 @@ describe('LetterTiles', () => {
     render(<LetterTiles bigWord="seed" input="es" />);
     const tiles = screen.getAllByRole('listitem');
     expect(tiles.map((t) => t.dataset.used)).toEqual(['true', 'true', 'false', 'false']);
+  });
+});
+
+describe('LetterTiles as buttons', () => {
+  it('adds a letter when a free tile is tapped and disables used tiles', async () => {
+    const onTap = jest.fn();
+    render(<LetterTiles bigWord="seed" input="e" picked={[2]} onTap={onTap} />);
+    const tiles = screen.getAllByRole('button');
+    expect(tiles.map((t) => t.hasAttribute('disabled'))).toEqual([false, false, true, false]);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Letter E' })[0] as HTMLElement);
+    expect(onTap).toHaveBeenCalledWith(1);
   });
 });
 
@@ -53,6 +65,29 @@ describe('GameScreen', () => {
     expect(screen.getByText(/^Words:/)).toHaveTextContent('Words: 1 of 10 possible');
   });
 
+  it('focuses the input, but not on a touch screen', () => {
+    const { unmount } = render(<GameScreen {...props} />);
+    expect(screen.getByRole('textbox', { name: 'Your word' })).toHaveFocus();
+    unmount();
+    window.matchMedia = jest.fn(() => ({ matches: true }) as MediaQueryList);
+    render(<GameScreen {...props} />);
+    expect(screen.getByRole('textbox', { name: 'Your word' })).not.toHaveFocus();
+    // @ts-expect-error -- jsdom has no matchMedia; put it back the way it was
+    delete window.matchMedia;
+  });
+
+  it('has back and clear buttons for touch input', async () => {
+    const onBackspace = jest.fn();
+    const onClear = jest.fn();
+    const { rerender } = render(<GameScreen {...props} onBackspace={onBackspace} onClear={onClear} />);
+    expect(screen.getByRole('button', { name: 'Delete last letter' })).toBeDisabled();
+    rerender(<GameScreen {...props} input="te" onBackspace={onBackspace} onClear={onClear} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Delete last letter' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onBackspace).toHaveBeenCalled();
+    expect(onClear).toHaveBeenCalled();
+  });
+
   it('shows a normal timer and the error message', () => {
     render(<GameScreen {...props} remaining={120} error="not-a-word" />);
     expect(screen.getByRole('timer')).not.toHaveClass('text-rose-400');
@@ -79,6 +114,26 @@ describe('ResultsScreen', () => {
     render(<ResultsScreen bigWord="teacher" words={[]} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByText(/didn't find any/i)).toBeInTheDocument();
     expect(screen.queryByText(/longest word/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('ResultsScreen missed words', () => {
+  it('lists the longest missed words, with how many more there are', async () => {
+    const many = ['cheat', 'each', 'tea', 'ear', 'ace', 'arc', 'rat', 'art', 'car', 'cat', 'act'];
+    render(<ResultsScreen bigWord="teacher" words={['tea']} possible={many} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    const list = screen.getByRole('list', { name: 'Missed words' });
+    expect(list.querySelectorAll('li')).toHaveLength(8);
+    expect(list.firstElementChild).toHaveTextContent(/^cheat · /);
+    expect(screen.getByText('and 2 more under "Show all words"')).toBeInTheDocument();
+    // jsdom has no network: each line ends up on the "couldn't load" text, never blocking the screen.
+    await waitFor(() => expect(list.lastElementChild).toHaveTextContent("Couldn't load the definition"));
+  });
+
+  it('hides the missed words when all were found or the full list is shown', () => {
+    const { rerender } = render(<ResultsScreen bigWord="teacher" words={['tea']} possible={['tea']} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.queryByRole('list', { name: 'Missed words' })).not.toBeInTheDocument();
+    rerender(<ResultsScreen bigWord="teacher" words={[]} possible={['tea']} showAll onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.queryByRole('list', { name: 'Missed words' })).not.toBeInTheDocument();
   });
 });
 
