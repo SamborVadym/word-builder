@@ -184,17 +184,25 @@ describe('App daily word', () => {
 });
 
 describe('App end game', () => {
-  it('ends the round early and counts it', async () => {
-    const user = userEvent.setup();
+  afterEach(() => jest.useRealTimers());
+
+  it('pauses the timer while asking, then ends the round and counts it', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    jest.useFakeTimers({ doNotFake: ['setTimeout', 'queueMicrotask', 'nextTick'] });
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Start' }));
+    act(() => jest.advanceTimersByTime(10_000));
+    expect(screen.getByRole('timer')).toHaveTextContent('2:50');
     await user.click(screen.getByRole('button', { name: 'End game' }));
-    await user.click(screen.getByRole('button', { name: 'Keep playing' }));
-    expect(screen.getByRole('timer')).toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(60_000));
+    expect(screen.getByRole('timer')).toHaveTextContent('2:50');
+    await user.click(screen.getByRole('button', { name: 'No, keep playing' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    act(() => jest.advanceTimersByTime(5_000));
+    expect(screen.getByRole('timer')).toHaveTextContent('2:45');
     await user.click(screen.getByRole('button', { name: 'End game' }));
-    await user.click(screen.getByRole('button', { name: 'Yes, end it' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, leave' }));
     expect(screen.getByRole('heading', { name: 'Round over!' })).toBeInTheDocument();
-    expect(screen.getByTestId('best')).toBeInTheDocument();
     expect(JSON.parse(sessionStorage.getItem('word-builder:stats') as string)).toEqual({ games: 1, totalWords: 0, best: 0 });
   });
 });

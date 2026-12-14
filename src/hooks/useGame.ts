@@ -60,12 +60,12 @@ export const useGame = ({
   // Computed once per round (the big word only changes at the start).
   const possible = useMemo(() => possibleWords(state.bigWord, dictionary, state.minLength), [state.bigWord, dictionary, state.minLength]);
   const [showAll, setShowAll] = useState(false);
-  // "End game" asks once before finishing early, so a stray tap doesn't end the round.
+  // "End game" pauses the clock and asks before finishing early, so a stray tap doesn't end the round.
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [endedEarly, setEndedEarly] = useState(false);
 
   const finish = useCallback(() => dispatch({ type: 'finish' }), []);
-  const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish);
+  const remaining = useCountdown(durationSeconds, state.phase === 'playing', finish, confirmingEnd);
 
   const updateInput = (change: (input: string) => string) =>
     setEntry((current) => {
