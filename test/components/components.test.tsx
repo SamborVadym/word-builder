@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GameScreen } from '../../src/components/GameScreen';
 import { LetterTiles } from '../../src/components/LetterTiles';
@@ -114,6 +114,26 @@ describe('ResultsScreen', () => {
     render(<ResultsScreen bigWord="teacher" words={[]} possible={possible} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
     expect(screen.getByText(/didn't find any/i)).toBeInTheDocument();
     expect(screen.queryByText(/longest word/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('ResultsScreen missed words', () => {
+  it('lists the longest missed words, with how many more there are', async () => {
+    const many = ['cheat', 'each', 'tea', 'ear', 'ace', 'arc', 'rat', 'art', 'car', 'cat', 'act'];
+    render(<ResultsScreen bigWord="teacher" words={['tea']} possible={many} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    const list = screen.getByRole('list', { name: 'Missed words' });
+    expect(list.querySelectorAll('li')).toHaveLength(8);
+    expect(list.firstElementChild).toHaveTextContent(/^cheat · /);
+    expect(screen.getByText('and 2 more under "Show all words"')).toBeInTheDocument();
+    // jsdom has no network: each line ends up on the "couldn't load" text, never blocking the screen.
+    await waitFor(() => expect(list.lastElementChild).toHaveTextContent("Couldn't load the definition"));
+  });
+
+  it('hides the missed words when all were found or the full list is shown', () => {
+    const { rerender } = render(<ResultsScreen bigWord="teacher" words={['tea']} possible={['tea']} showAll={false} onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.queryByRole('list', { name: 'Missed words' })).not.toBeInTheDocument();
+    rerender(<ResultsScreen bigWord="teacher" words={[]} possible={['tea']} showAll onToggleShowAll={jest.fn()} onPlayAgain={jest.fn()} />);
+    expect(screen.queryByRole('list', { name: 'Missed words' })).not.toBeInTheDocument();
   });
 });
 

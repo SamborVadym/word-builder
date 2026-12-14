@@ -4,9 +4,11 @@ import { resultWords, totalWords } from '../utils/possible';
 import type { DailyStatus } from '../types/daily';
 import type { ScoreUpdate } from '../types/scores';
 import type { Stats } from '../types/stats';
+import { missedWords } from '../utils/missed';
 import { AllWordsList } from './AllWordsList';
 import { DefinitionHint } from './DefinitionHint';
 import { StatsPanel } from './StatsPanel';
+import { MissedWords } from './MissedWords';
 import { WordList } from './WordList';
 
 type Props = {
@@ -37,6 +39,7 @@ export const ResultsScreen = ({
   onPlayAgain,
 }: Props) => {
   const longest = longestWord(words);
+  const missed = missedWords(possible, words);
   return (
     <section className="flex flex-col items-center gap-6 text-center">
       <h2 className="text-2xl font-bold text-slate-100">Time's up!</h2>
@@ -88,6 +91,7 @@ export const ResultsScreen = ({
           Play again
         </button>
       </div>
+      {!showAll && <MissedWords words={missed.words} more={missed.more} />}
     </section>
   );
 };
