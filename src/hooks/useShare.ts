@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ShareStatus } from '../types/share';
-import { shareResult } from '../utils/share';
+import type { ShareOutcome, ShareStatus } from '../types/share';
 
 const MESSAGE_MS = 2500;
 
-/** Shares `text`; `status` says "copied" or "failed" for a moment afterwards (the share sheet needs no message). */
-export const useShare = (text: string, share: (text: string) => ReturnType<typeof shareResult> = shareResult) => {
+/** Runs a share action; `status` says "copied", "downloaded" or "failed" for a moment afterwards (the share sheet needs no message). */
+export const useShare = (action: () => Promise<ShareOutcome>) => {
   const [status, setStatus] = useState<ShareStatus>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const onShare = async () => {
-    const outcome = await share(text);
+  const run = async () => {
+    const outcome = await action();
     clearTimeout(timer.current);
     if (outcome === 'shared' || outcome === 'cancelled') {
       setStatus('idle');
@@ -22,5 +21,5 @@ export const useShare = (text: string, share: (text: string) => ReturnType<typeo
     timer.current = setTimeout(() => setStatus('idle'), MESSAGE_MS);
   };
 
-  return { status, onShare };
+  return { status, run };
 };
