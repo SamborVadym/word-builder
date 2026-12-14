@@ -294,3 +294,17 @@ describe('ResultsScreen after End game', () => {
     expect(screen.queryByRole('list', { name: 'All possible words' })).not.toBeInTheDocument();
   });
 });
+
+describe('keeping the phone keyboard open', () => {
+  it('pressing Add, the tiles, ⌫ or × does not take focus from the input', async () => {
+    render(<GameScreen {...gameProps} input="te" onTap={jest.fn()} onBackspace={jest.fn()} onClear={jest.fn()} />);
+    const input = screen.getByRole('textbox', { name: 'Your word' });
+    input.focus();
+    for (const name of ['Add', 'Delete last letter', 'Clear', 'Letter A']) {
+      // fireEvent returns false when the default (moving focus to the button) was prevented.
+      expect(fireEvent.mouseDown(screen.getByRole('button', { name }))).toBe(false);
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Letter A' }));
+    expect(input).toHaveFocus();
+  });
+});

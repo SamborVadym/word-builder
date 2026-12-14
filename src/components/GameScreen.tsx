@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ChangeEvent, type FormEvent, type Ref } from 'react';
 import type { ValidationError } from '../types/game';
+import { keepInputFocus } from '../utils/focus';
 import { errorMessage } from '../utils/validation';
 import { formatTime } from '../utils/time';
 import { DefinitionHint } from './DefinitionHint';
@@ -99,6 +100,7 @@ export const GameScreen = ({
               <button
                 type="button"
                 onClick={onClear}
+                onMouseDown={keepInputFocus}
                 aria-label="Clear"
                 title="Clear"
                 className="btn btn-icon absolute top-1/2 right-2 h-8 w-8 -translate-y-1/2 text-lg"
@@ -112,6 +114,7 @@ export const GameScreen = ({
             <button
               type="button"
               onClick={onBackspace}
+              onMouseDown={keepInputFocus}
               disabled={input === ''}
               aria-label="Delete last letter"
               title="Delete last letter"
@@ -120,7 +123,7 @@ export const GameScreen = ({
               <span aria-hidden="true">⌫</span>
             </button>
           )}
-          <button type="submit" className="btn btn-primary rounded-lg px-5">
+          <button type="submit" onMouseDown={keepInputFocus} className="btn btn-primary rounded-lg px-5">
             Add
           </button>
         </div>
