@@ -29,9 +29,9 @@ const loadExtraWords = (): Promise<ReadonlySet<string>> => {
   return extraWords;
 };
 
-/** Downloads the chunks that are otherwise loaded on demand (extra words, definitions), so the service worker can cache them for offline play. */
+/** Downloads the chunks that are otherwise loaded on demand (extra words, definitions, translations), so the service worker can cache them for offline play. */
 export const warmLazyChunks = (): Promise<unknown> =>
-  Promise.all([import('./extra-words.json'), import('./big-word-definitions.json')]);
+  Promise.all([import('./extra-words.json'), import('./big-word-definitions.json'), import('./big-word-translations.json')]);
 
 /**
  * Online fallback for a word that follows every rule but is missing from the offline list. Only words of the Scrabble list

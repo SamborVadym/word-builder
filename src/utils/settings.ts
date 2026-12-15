@@ -1,4 +1,5 @@
 import type { Settings } from '../types/settings';
+import { DEFAULT_LEVEL, parseLevel } from './learner';
 import { persistentStorage } from './storage';
 
 export const DURATION_OPTIONS = [1, 3, 5] as const;
@@ -9,6 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   minWordLength: 3,
   animations: true,
   sound: true,
+  level: DEFAULT_LEVEL,
 };
 
 const KEY = 'word-builder:settings';
@@ -23,7 +25,7 @@ export const parseSettings = (raw: unknown): Settings => {
     MIN_LENGTH_OPTIONS.find((option) => option === value['minWordLength']) ?? DEFAULT_SETTINGS.minWordLength;
   const animations = typeof value['animations'] === 'boolean' ? value['animations'] : DEFAULT_SETTINGS.animations;
   const sound = typeof value['sound'] === 'boolean' ? value['sound'] : DEFAULT_SETTINGS.sound;
-  return { theme, durationMinutes, minWordLength, animations, sound };
+  return { theme, durationMinutes, minWordLength, animations, sound, level: parseLevel(value['level']) };
 };
 
 export const loadSettings = (storage: Storage = persistentStorage()): Settings => {

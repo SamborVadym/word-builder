@@ -1,3 +1,4 @@
+import { useHelp, useLearner } from '../hooks/useLearner';
 import { useDefinitionHint } from '../hooks/useDefinitionHint';
 import type { HintState } from '../types/definitions';
 
@@ -26,13 +27,14 @@ const Content = ({ state }: { state: HintState }) => {
 };
 
 export const DefinitionHint = ({ word, large = false }: Props) => {
-  const hint = useDefinitionHint(word);
+  const hint = useDefinitionHint(word, useHelp());
+  const { translates } = useLearner();
   return (
     <span className="relative ml-1.5 inline-flex align-middle">
       <button
         ref={hint.buttonRef}
         type="button"
-        aria-label={`Definition of ${word}`}
+        aria-label={`${translates ? 'Translation' : 'Definition'} of ${word}`}
         aria-describedby={hint.open ? hint.id : undefined}
         onMouseEnter={hint.show}
         onMouseLeave={hint.hide}

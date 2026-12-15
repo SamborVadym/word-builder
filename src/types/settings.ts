@@ -1,3 +1,5 @@
+import type { EnglishLevel } from './learner';
+
 export type Theme = 'dark' | 'light';
 export type Settings = {
   theme: Theme;
@@ -7,4 +9,6 @@ export type Settings = {
   animations: boolean;
   /** Short sounds for an accepted word, a rejected word and time's up. */
   sound: boolean;
+  /** At pre-intermediate and below, "?" shows a Ukrainian translation. Moves to the profile once there is registration. */
+  level: EnglishLevel;
 };

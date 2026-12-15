@@ -1,4 +1,6 @@
 import type { Settings, Theme } from '../types/settings';
+import type { EnglishLevel } from '../types/learner';
+import { LEVELS } from '../utils/learner';
 import { DURATION_OPTIONS, MIN_LENGTH_OPTIONS } from '../utils/settings';
 
 type Props = {
@@ -71,6 +73,22 @@ export const SettingsScreen = ({ settings, onChange, onBack }: Props) => (
           </option>
         ))}
       </select>
+    </label>
+
+    <label className="flex flex-col gap-2 text-slate-300">
+      English level
+      <select
+        value={settings.level}
+        onChange={(event) => onChange({ level: event.target.value as EnglishLevel })}
+        className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+      >
+        {LEVELS.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <span className="text-sm text-slate-400">At pre-intermediate and below, "?" shows a Ukrainian translation instead of a definition.</span>
     </label>
 
     <fieldset className="flex flex-col gap-3">

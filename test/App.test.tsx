@@ -113,6 +113,7 @@ describe('App settings', () => {
       minWordLength: 3,
       animations: false,
       sound: true,
+      level: 'intermediate',
     });
 
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
