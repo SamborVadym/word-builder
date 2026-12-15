@@ -1,15 +1,22 @@
 import type { DefinitionResult } from '../../src/types/definitions';
 import bigWords from '../../src/data/big-words.json';
-import translations from '../../src/data/big-word-translations.json';
+import validWords from '../../src/data/valid-words.json';
+import translations from '../../src/data/word-translations.json';
 import { fetchHelp, fetchTranslation } from '../../src/utils/translations';
 
 const definition: DefinitionResult = { status: 'found', entries: [{ partOfSpeech: 'noun', text: 'A thing.' }] };
 
 describe('bundled translations', () => {
-  it('cover every big word, with no stray entries', () => {
-    const table = translations as Record<string, string>;
-    expect(bigWords.filter((word) => !table[word])).toEqual([]);
-    expect(Object.keys(table).filter((word) => !bigWords.includes(word))).toEqual([]);
+  const table = translations as Record<string, string>;
+  const known = new Set<string>([...bigWords, ...(validWords as string[])]);
+
+  it('cover every big word and every word of the offline dictionary, with no stray entries', () => {
+    expect([...known].filter((word) => !table[word])).toEqual([]);
+    expect(Object.keys(table).filter((word) => !known.has(word))).toEqual([]);
+  });
+
+  it('are short, one or two equivalents', () => {
+    expect(Object.entries(table).filter(([, text]) => text.trim() === '' || text.length > 60)).toEqual([]);
   });
 });
 
