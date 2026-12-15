@@ -3,9 +3,9 @@ import type { EnglishLevel } from '../types/learner';
 import { fetchDefinition } from './definitions';
 import { wantsTranslation } from './learner';
 
-/** Bundled Ukrainian translations of the big words: a separate chunk, loaded on first use, so it works offline. */
+/** Bundled Ukrainian translations of the big words and every word of the offline dictionary: a separate chunk, loaded on first use, so it works offline. */
 const loadBundled = async (): Promise<Record<string, string>> =>
-  (await import('../data/big-word-translations.json')).default as Record<string, string>;
+  (await import('../data/word-translations.json')).default as Record<string, string>;
 
 /** null when there is no translation (or the chunk can't load). */
 export const fetchTranslation = async (word: string): Promise<string | null> => {
