@@ -1,6 +1,8 @@
 import { MIN_WORD_LENGTH } from './config';
 import { isPlainInflection } from './inflections';
 import type { ValidateArgs, ValidationError, ValidationResult } from '../types/game';
+import type { MessageKey, Translate } from '../types/i18n';
+import { defaultTranslate } from './i18n';
 import { canBuild } from './letters';
 
 /** The one place that decides whether a word counts. Pure, so a multiplayer server can reuse it. */
@@ -16,23 +18,17 @@ export const validateWord = ({ word, bigWord, found, dictionary, minLength = MIN
   return { ok: true };
 };
 
-export const errorMessage = (error: ValidationError, minLength = MIN_WORD_LENGTH): string => {
-  switch (error) {
-    case 'too-short':
-      return `Words need at least ${minLength} letters`;
-    case 'is-big-word':
-      return "That's the big word itself";
-    case 'bad-letters':
-      return 'You can only use the letters of the big word, each as often as it appears';
-    case 'duplicate':
-      return 'You already found that word';
-    case 'not-a-word':
-      return 'Not in the dictionary';
-    case 'inflected':
-      return "Plurals (+s) and past tenses (+ed) don't count, only the base word";
-    case 'check-failed':
-      return "Couldn't check this word online, so it wasn't counted";
-    case 'non-english':
-      return 'English letters only (a-z). Check your keyboard layout';
-  }
+const ERROR_KEYS: Record<ValidationError, MessageKey> = {
+  'too-short': 'validation.tooShort',
+  'is-big-word': 'validation.isBigWord',
+  'bad-letters': 'validation.badLetters',
+  duplicate: 'validation.duplicate',
+  'not-a-word': 'validation.notAWord',
+  inflected: 'validation.inflected',
+  'check-failed': 'validation.checkFailed',
+  'non-english': 'validation.nonEnglish',
 };
+
+/** The message for a rejected word, in the language of `t` (English when none is given). */
+export const errorMessage = (error: ValidationError, minLength = MIN_WORD_LENGTH, t: Translate = defaultTranslate): string =>
+  t(ERROR_KEYS[error], { letters: t('letters', { count: minLength }) });

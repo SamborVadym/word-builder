@@ -1,6 +1,8 @@
 import type { MouseEvent } from 'react';
 import { useDialog } from '../hooks/useDialog';
+import type { Translate } from '../types/i18n';
 import type { ShareLink, ShareStatus } from '../types/share';
+import { useI18n } from '../hooks/useI18n';
 
 type Props = {
   links: readonly ShareLink[];
@@ -21,18 +23,19 @@ type Props = {
 // bg-slate-700: the dialog itself is slate-800, so the default secondary look would vanish into it.
 const option = 'btn btn-secondary flex-col rounded-lg bg-slate-700 px-4 py-2';
 
-const messageFor = (copy: ShareStatus, link: ShareStatus, image: ShareStatus, save: ShareStatus): string => {
-  if (link === 'copied') return 'Result copied. Paste it into your post with Cmd+V (Ctrl+V on Windows).';
-  if (link === 'failed') return "Couldn't copy the result, so nothing was opened. Use \"Copy text\" first, then try again.";
-  if (link === 'blocked') return 'Your browser blocked the new tab. Allow pop-ups for this site and try again.';
-  if (copy === 'copied') return 'Copied!';
-  if (image === 'downloaded' || save === 'downloaded') return 'Image saved as word-builder.png.';
-  if (copy === 'failed' || image === 'failed' || save === 'failed') return "Couldn't do that on this device.";
+const messageFor = (t: Translate, copy: ShareStatus, link: ShareStatus, image: ShareStatus, save: ShareStatus): string => {
+  if (link === 'copied') return t('share.linkCopied');
+  if (link === 'failed') return t('share.linkFailed');
+  if (link === 'blocked') return t('share.linkBlocked');
+  if (copy === 'copied') return t('share.copied');
+  if (image === 'downloaded' || save === 'downloaded') return t('share.imageSaved');
+  if (copy === 'failed' || image === 'failed' || save === 'failed') return t('share.deviceFailed');
   return '';
 };
 
 /** A modal menu of ways to share the result: network links (they open in a new tab), copy, and a picture for stories. */
 export const ShareDialog = ({ links, copyStatus, linkStatus, imageStatus, saveStatus, phone, onFollow, onCopy, onShareImage, onSaveImage, onClose }: Props) => {
+  const { t } = useI18n();
   const dialog = useDialog(onClose);
   return (
     <dialog
@@ -42,9 +45,9 @@ export const ShareDialog = ({ links, copyStatus, linkStatus, imageStatus, saveSt
       className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-slate-800 p-6 text-center shadow-xl ring-1 ring-slate-700 backdrop:bg-slate-950/70"
     >
       <h2 id="share-title" className="text-xl font-bold text-slate-100">
-        Share your result
+        {t('share.title')}
       </h2>
-      <p className="mt-1 text-sm text-slate-400">The link and your score, never the words you missed.</p>
+      <p className="mt-1 text-sm text-slate-400">{t('share.subtitle')}</p>
       <ul className="mt-4 grid grid-cols-2 gap-2">
         {links.map((link) => (
           <li key={link.id} className="contents">
@@ -60,29 +63,29 @@ export const ShareDialog = ({ links, copyStatus, linkStatus, imageStatus, saveSt
         ))}
         <li className="contents">
           <button type="button" onClick={onCopy} className={option}>
-            Copy text
+            {t('share.copyText')}
           </button>
         </li>
         {phone && (
           <li className="contents">
             <button type="button" onClick={onShareImage} className={option}>
-              Share image
+              {t('share.shareImage')}
             </button>
           </li>
         )}
         <li className="contents">
           <button type="button" onClick={onSaveImage} className={option}>
-            {phone ? 'Save image' : 'Download image'}
+            {phone ? t('share.saveImage') : t('share.downloadImage')}
           </button>
         </li>
       </ul>
       <p className="mt-2 text-xs text-slate-400">
-        Every button copies your result first, then opens the network: paste it into your post if the network doesn't fill it in
-        (Facebook never does).{phone ? ' For Instagram Stories use "Share image".' : ''}
+        {t('share.hint')}
+        {phone ? t('share.hintStories') : ''}
       </p>
-      <output className="mt-2 block min-h-6 text-slate-300">{messageFor(copyStatus, linkStatus, imageStatus, saveStatus)}</output>
+      <output className="mt-2 block min-h-6 text-slate-300">{messageFor(t, copyStatus, linkStatus, imageStatus, saveStatus)}</output>
       <button ref={dialog.cancelRef} type="button" onClick={onClose} className="btn btn-primary mt-3 rounded-lg px-6 py-2">
-        Close
+        {t('share.close')}
       </button>
     </dialog>
   );

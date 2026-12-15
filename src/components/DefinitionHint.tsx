@@ -1,10 +1,12 @@
 import { useHelp, useLearner } from '../hooks/useLearner';
 import { useDefinitionHint } from '../hooks/useDefinitionHint';
 import type { HintState } from '../types/definitions';
+import { useI18n } from '../hooks/useI18n';
 
 type Props = { word: string; large?: boolean };
 
 const Content = ({ state }: { state: HintState }) => {
+  const { t } = useI18n();
   switch (state.status) {
     case 'found':
       return (
@@ -18,23 +20,24 @@ const Content = ({ state }: { state: HintState }) => {
         </>
       );
     case 'missing':
-      return <p>No definition found.</p>;
+      return <p>{t('hint.missing')}</p>;
     case 'unavailable':
-      return <p>Couldn't load the definition. Hover again to retry.</p>;
+      return <p>{t('hint.unavailable')}</p>;
     default:
-      return <p>Loading…</p>;
+      return <p>{t('hint.loading')}</p>;
   }
 };
 
 export const DefinitionHint = ({ word, large = false }: Props) => {
   const hint = useDefinitionHint(word, useHelp());
   const { translates } = useLearner();
+  const { t } = useI18n();
   return (
     <span className="relative ml-1.5 inline-flex align-middle">
       <button
         ref={hint.buttonRef}
         type="button"
-        aria-label={`${translates ? 'Translation' : 'Definition'} of ${word}`}
+        aria-label={t(translates ? 'hint.translationOf' : 'hint.definitionOf', { word })}
         aria-describedby={hint.open ? hint.id : undefined}
         onMouseEnter={hint.show}
         onMouseLeave={hint.hide}

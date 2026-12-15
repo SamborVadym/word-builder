@@ -2,13 +2,14 @@ import { applySettings, DEFAULT_SETTINGS, loadSettings, parseSettings, saveSetti
 
 describe('parseSettings', () => {
   it('keeps valid values', () => {
-    expect(parseSettings({ theme: 'light', durationMinutes: 5, minWordLength: 4, animations: false, sound: false, level: 'elementary' })).toEqual({
+    expect(parseSettings({ theme: 'light', durationMinutes: 5, minWordLength: 4, animations: false, sound: false, level: 'elementary', language: 'en' })).toEqual({
       theme: 'light',
       durationMinutes: 5,
       minWordLength: 4,
       animations: false,
       sound: false,
       level: 'elementary',
+      language: 'en',
     });
   });
 
@@ -21,18 +22,18 @@ describe('parseSettings', () => {
 
 describe('loadSettings / saveSettings', () => {
   it('defaults to dark and 3 minutes', () => {
-    expect(loadSettings()).toEqual({ theme: 'dark', durationMinutes: 3, minWordLength: 3, animations: true, sound: true, level: 'intermediate' });
+    expect(loadSettings()).toEqual({ theme: 'dark', durationMinutes: 3, minWordLength: 3, animations: true, sound: true, level: 'intermediate', language: 'uk' });
   });
 
   it('round-trips through localStorage', () => {
-    const settings = { theme: 'light', durationMinutes: 1, minWordLength: 5, animations: false, sound: true, level: 'beginner' } as const;
+    const settings = { theme: 'light', durationMinutes: 1, minWordLength: 5, animations: false, sound: true, level: 'beginner', language: 'en' } as const;
     saveSettings(settings);
     expect(loadSettings()).toEqual(settings);
   });
 
   it('turns the effects on for settings saved before they existed', () => {
     localStorage.setItem('word-builder:settings', JSON.stringify({ theme: 'light', durationMinutes: 5, minWordLength: 4 }));
-    expect(loadSettings()).toEqual({ theme: 'light', durationMinutes: 5, minWordLength: 4, animations: true, sound: true, level: 'intermediate' });
+    expect(loadSettings()).toEqual({ theme: 'light', durationMinutes: 5, minWordLength: 4, animations: true, sound: true, level: 'intermediate', language: 'uk' });
   });
 
   it('ignores corrupt stored data', () => {

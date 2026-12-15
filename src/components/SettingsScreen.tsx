@@ -2,6 +2,9 @@ import type { Settings, Theme } from '../types/settings';
 import type { EnglishLevel } from '../types/learner';
 import { LEVELS } from '../utils/learner';
 import { DURATION_OPTIONS, MIN_LENGTH_OPTIONS } from '../utils/settings';
+import { useI18n } from '../hooks/useI18n';
+import type { Language } from '../types/i18n';
+import { LANGUAGES } from '../utils/i18n';
 
 type Props = {
   settings: Settings;
@@ -9,116 +12,134 @@ type Props = {
   onBack: () => void;
 };
 
-const THEMES: readonly { value: Theme; label: string }[] = [
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-];
+const THEMES = [
+  { value: 'dark', label: 'settings.dark' },
+  { value: 'light', label: 'settings.light' },
+] as const satisfies readonly { value: Theme; label: string }[];
 
-const TOGGLES: readonly { key: 'animations' | 'sound'; label: string; hint: string }[] = [
-  { key: 'animations', label: 'Animations', hint: 'Shake the input when a word is rejected' },
-  { key: 'sound', label: 'Sound', hint: 'Short sounds for words and the end of the round' },
-];
+const TOGGLES = [
+  { key: 'animations', label: 'settings.animations', hint: 'settings.animationsHint' },
+  { key: 'sound', label: 'settings.sound', hint: 'settings.soundHint' },
+] as const;
 
-export const SettingsScreen = ({ settings, onChange, onBack }: Props) => (
-  <section className="flex w-full max-w-sm flex-col gap-6">
-    <h2 className="text-2xl font-semibold text-slate-100">Settings</h2>
+export const SettingsScreen = ({ settings, onChange, onBack }: Props) => {
+  const { t } = useI18n();
+  return (
+    <section className="flex w-full max-w-sm flex-col gap-6">
+      <h2 className="text-2xl font-semibold text-slate-100">{t('settings.title')}</h2>
 
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-slate-300">Theme</legend>
-      <div className="flex gap-2">
-        {THEMES.map(({ value, label }) => (
-          <label
-            key={value}
-            className="flex flex-1 cursor-pointer items-center justify-center rounded-lg bg-slate-800 px-4 py-2 text-slate-300 ring-1 ring-slate-700 transition-colors hover:bg-slate-700 hover:text-slate-100 has-checked:text-slate-100 has-checked:ring-2 has-checked:ring-amber-400 has-focus-visible:ring-2 has-focus-visible:ring-amber-300"
-          >
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-slate-300">{t('settings.theme')}</legend>
+        <div className="flex gap-2">
+          {THEMES.map(({ value, label }) => (
+            <label
+              key={value}
+              className="flex flex-1 cursor-pointer items-center justify-center rounded-lg bg-slate-800 px-4 py-2 text-slate-300 ring-1 ring-slate-700 transition-colors hover:bg-slate-700 hover:text-slate-100 has-checked:text-slate-100 has-checked:ring-2 has-checked:ring-amber-400 has-focus-visible:ring-2 has-focus-visible:ring-amber-300"
+            >
+              <input
+                type="radio"
+                name="theme"
+                value={value}
+                checked={settings.theme === value}
+                onChange={() => onChange({ theme: value })}
+                className="sr-only"
+              />
+              {t(label)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="flex flex-col gap-2 text-slate-300">
+        {t('settings.round')}
+        <select
+          value={settings.durationMinutes}
+          onChange={(event) => onChange({ durationMinutes: Number(event.target.value) })}
+          className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          {DURATION_OPTIONS.map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {t('minutesOption', { count: minutes })}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-2 text-slate-300">
+        {t('settings.minLength')}
+        <select
+          value={settings.minWordLength}
+          onChange={(event) => onChange({ minWordLength: Number(event.target.value) })}
+          className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          {MIN_LENGTH_OPTIONS.map((length) => (
+            <option key={length} value={length}>
+              {t('letters', { count: length })}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="flex flex-col gap-2 text-slate-300">
+        {t('settings.level')}
+        <select
+          value={settings.level}
+          onChange={(event) => onChange({ level: event.target.value as EnglishLevel })}
+          className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          {LEVELS.map(({ value }) => (
+            <option key={value} value={value}>
+              {t(`level.${value}`)}
+            </option>
+          ))}
+        </select>
+        <span className="text-sm text-slate-400">{t('settings.levelHint')}</span>
+      </label>
+
+      <label className="flex flex-col gap-2 text-slate-300">
+        {t('settings.language')}
+        <select
+          value={settings.language}
+          onChange={(event) => onChange({ language: event.target.value as Language })}
+          className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          {LANGUAGES.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-slate-300">{t('settings.effects')}</legend>
+        {TOGGLES.map(({ key, label, hint }) => (
+          <label key={key} className="flex cursor-pointer items-center justify-between gap-4 text-slate-100">
+            <span className="flex flex-col">
+              {t(label)}
+              <span className="text-sm text-slate-400">{t(hint)}</span>
+            </span>
             <input
-              type="radio"
-              name="theme"
-              value={value}
-              checked={settings.theme === value}
-              onChange={() => onChange({ theme: value })}
-              className="sr-only"
+              type="checkbox"
+              role="switch"
+              checked={settings[key]}
+              aria-checked={settings[key]}
+              onChange={(event) => onChange({ [key]: event.target.checked })}
+              className="h-5 w-5 shrink-0 accent-amber-400"
             />
-            {label}
           </label>
         ))}
-      </div>
-    </fieldset>
+      </fieldset>
 
-    <label className="flex flex-col gap-2 text-slate-300">
-      Round length
-      <select
-        value={settings.durationMinutes}
-        onChange={(event) => onChange({ durationMinutes: Number(event.target.value) })}
-        className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+      <p className="text-sm text-slate-400">{t('settings.saved')}</p>
+
+      <button
+        type="button"
+        onClick={onBack}
+        className="btn btn-primary self-start rounded-xl px-6 py-2"
       >
-        {DURATION_OPTIONS.map((minutes) => (
-          <option key={minutes} value={minutes}>
-            {minutes} {minutes === 1 ? 'minute' : 'minutes'}
-          </option>
-        ))}
-      </select>
-    </label>
-
-    <label className="flex flex-col gap-2 text-slate-300">
-      Minimum word length
-      <select
-        value={settings.minWordLength}
-        onChange={(event) => onChange({ minWordLength: Number(event.target.value) })}
-        className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-      >
-        {MIN_LENGTH_OPTIONS.map((length) => (
-          <option key={length} value={length}>
-            {length} letters
-          </option>
-        ))}
-      </select>
-    </label>
-
-    <label className="flex flex-col gap-2 text-slate-300">
-      English level
-      <select
-        value={settings.level}
-        onChange={(event) => onChange({ level: event.target.value as EnglishLevel })}
-        className="rounded-lg bg-slate-800 px-4 py-2 text-slate-100 ring-1 ring-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-      >
-        {LEVELS.map(({ value, label }) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-      <span className="text-sm text-slate-400">At pre-intermediate and below, "?" shows a Ukrainian translation instead of a definition.</span>
-    </label>
-
-    <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-slate-300">Effects</legend>
-      {TOGGLES.map(({ key, label, hint }) => (
-        <label key={key} className="flex cursor-pointer items-center justify-between gap-4 text-slate-100">
-          <span className="flex flex-col">
-            {label}
-            <span className="text-sm text-slate-400">{hint}</span>
-          </span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={settings[key]}
-            aria-checked={settings[key]}
-            onChange={(event) => onChange({ [key]: event.target.checked })}
-            className="h-5 w-5 shrink-0 accent-amber-400"
-          />
-        </label>
-      ))}
-    </fieldset>
-
-    <p className="text-sm text-slate-400">Your settings and progress are saved on this device.</p>
-
-    <button
-      type="button"
-      onClick={onBack}
-      className="btn btn-primary self-start rounded-xl px-6 py-2"
-    >
-      Back to the game
-    </button>
-  </section>
-);
+        {t('settings.back')}
+      </button>
+    </section>
+  );
+};

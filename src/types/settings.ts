@@ -1,3 +1,4 @@
+import type { Language } from './i18n';
 import type { EnglishLevel } from './learner';
 
 export type Theme = 'dark' | 'light';
@@ -11,4 +12,6 @@ export type Settings = {
   sound: boolean;
   /** At pre-intermediate and below, "?" shows a Ukrainian translation. Moves to the profile once there is registration. */
   level: EnglishLevel;
+  /** The interface language. */
+  language: Language;
 };

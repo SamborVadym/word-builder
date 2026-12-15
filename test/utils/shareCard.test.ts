@@ -1,4 +1,5 @@
 import type { CardLayout } from '../../src/types/share';
+import { translator } from '../../src/utils/i18n';
 import { SHARE_URL_DISPLAY, shareText } from '../../src/utils/share';
 import { CARD_HEIGHT, CARD_WIDTH, cardLayout, downloadBlob, drawCard, renderCard, saveCard, shareCard, shareImage } from '../../src/utils/shareCard';
 
@@ -215,5 +216,14 @@ describe('downloadBlob', () => {
     downloadBlob(blob);
     expect(click).toHaveBeenCalled();
     click.mockRestore();
+  });
+});
+
+describe('cardLayout in Ukrainian', () => {
+  it('draws the same lines as the Ukrainian text', () => {
+    const t = translator('uk');
+    const layout = cardLayout({ bigWord: 'trouble', found: 3, total: 9 }, t);
+    const drawn = layout.ops.flatMap((op) => (op.kind === 'text' ? [op.text] : []));
+    expect(drawn).toContain('Я знайшов 3 з 9 слів!');
   });
 });

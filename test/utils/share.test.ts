@@ -1,4 +1,5 @@
 import { copyText, copyThenOpen, prefersShareSheet, SHARE_URL, shareLinks, shareMessage, shareResult, shareText } from '../../src/utils/share';
+import { translator } from '../../src/utils/i18n';
 
 describe('shareText', () => {
   it('says the word, the score and where to play', () => {
@@ -175,5 +176,23 @@ describe('copyThenOpen', () => {
     expect(await copyThenOpen(href, true, 'result', { copy: () => Promise.resolve('copied') })).toBe('copied');
     expect(open).toHaveBeenCalledWith('about:blank', '_blank');
     open.mockRestore();
+  });
+});
+
+describe('the shared result in Ukrainian', () => {
+  const content = { bigWord: 'trouble', found: 12, total: 40, dailyStreak: 2 };
+
+  it('says the same lines in Ukrainian, with the streak in the right form', () => {
+    const t = translator('uk');
+    expect(shareText(content, t).split('\n').slice(0, 4)).toEqual([
+      'Word Builder 🧩',
+      'Слово: TROUBLE',
+      'Слово дня, серія 2 дні 🔥',
+      'Я знайшов 12 з 40 слів!',
+    ]);
+    expect(shareText({ ...content, dailyStreak: 5 }, t)).toContain('серія 5 днів');
+    expect(shareMessage(content, t)).not.toContain('Спробуй');
+    const reddit = shareLinks(content, t).find((link) => link.id === 'reddit');
+    expect(decodeURIComponent(reddit?.href ?? '')).toContain('Я знайшов 12 з 40 слів у Word Builder');
   });
 });

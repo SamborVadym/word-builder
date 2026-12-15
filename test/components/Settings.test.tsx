@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SettingsButton } from '../../src/components/SettingsButton';
+import { defaultTranslate } from '../../src/utils/i18n';
 import { LEVELS } from '../../src/utils/learner';
 import { SettingsScreen } from '../../src/components/SettingsScreen';
 
@@ -30,7 +31,7 @@ describe('SettingsButton', () => {
 });
 
 describe('SettingsScreen', () => {
-  const settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3, animations: true, sound: false, level: 'intermediate' } as const;
+  const settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3, animations: true, sound: false, level: 'intermediate', language: 'en' } as const;
 
   it('shows the current values', () => {
     render(<SettingsScreen settings={settings} onChange={jest.fn()} onBack={jest.fn()} />);
@@ -44,7 +45,9 @@ describe('SettingsScreen', () => {
       '3 letters',
       '4 letters',
       '5 letters',
-      ...LEVELS.map(({ label }) => label),
+      ...LEVELS.map(({ value }) => defaultTranslate(`level.${value}`)),
+      'Українська',
+      'English',
     ]);
     expect(screen.getByRole('combobox', { name: /English level/ })).toHaveValue('intermediate');
   });

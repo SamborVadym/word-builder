@@ -1,4 +1,5 @@
 import { encouragement } from '../../src/utils/encouragement';
+import { translator } from '../../src/utils/i18n';
 
 describe('encouragement', () => {
   it('picks a tier by the share of possible words found', () => {
@@ -17,5 +18,13 @@ describe('encouragement', () => {
 
   it('copes with no possible words', () => {
     expect(encouragement(0, 0)).toBe('Every word counts. Try again!');
+  });
+});
+
+describe('encouragement in Ukrainian', () => {
+  it('is translated, also with a new best', () => {
+    const t = translator('uk');
+    expect(encouragement(0, 100, false, t)).toBe('Кожне слово має значення. Спробуй ще раз!');
+    expect(encouragement(95, 100, true, t)).toBe('Новий особистий рекорд! Чудово! Ти знайшов майже все!');
   });
 });

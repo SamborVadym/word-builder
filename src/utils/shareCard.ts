@@ -1,4 +1,6 @@
 import type { CardLayout, CardOp, ShareContent, ShareOutcome, ShareSection, ShareTarget } from '../types/share';
+import type { Translate } from '../types/i18n';
+import { defaultTranslate } from './i18n';
 import { isAbort, SHARE_TITLE, SHARE_URL_DISPLAY, shareSections, shareText } from './share';
 
 /** The size of an Instagram or Facebook story. */
@@ -28,8 +30,8 @@ const STYLES: Record<ShareSection['kind'], { size: number; fill: string }> = {
  * Draws nothing: it says where everything goes. The card says exactly what the shared text says, line for line (the
  * link without "https://"), stacked in the middle, where a square crop of the card still shows all of it.
  */
-export const cardLayout = (content: ShareContent): CardLayout => {
-  const sections = shareSections(content, SHARE_URL_DISPLAY);
+export const cardLayout = (content: ShareContent, t: Translate = defaultTranslate): CardLayout => {
+  const sections = shareSections(content, SHARE_URL_DISPLAY, t);
   const lines = sections.map((section) => ({ ...section, ...STYLES[section.kind] }));
   const heights = lines.map(({ size }) => Math.round(size * LINE_HEIGHT) + GAP);
   const total = heights.reduce((sum, height) => sum + height, 0) - GAP;
@@ -86,10 +88,11 @@ type CanvasLike = {
 export const renderCard = (
   content: ShareContent,
   createCanvas: () => CanvasLike = () => document.createElement('canvas') as unknown as CanvasLike,
+  t: Translate = defaultTranslate,
 ): Promise<Blob> =>
   new Promise((resolve, reject) => {
     const canvas = createCanvas();
-    const layout = cardLayout(content);
+    const layout = cardLayout(content, t);
     canvas.width = layout.width;
     canvas.height = layout.height;
     const context = canvas.getContext('2d');
@@ -150,12 +153,12 @@ export const shareImage = async (
   }
 };
 
-type CardDeps = ImageDeps & { render?: (content: ShareContent) => Promise<Blob> };
+type CardDeps = ImageDeps & { render?: (content: ShareContent) => Promise<Blob>; t?: Translate };
 
 /** Makes the card and shares it (the same text goes along); any failure (no canvas, no download) is "failed". */
 export const shareCard = async (content: ShareContent, deps: CardDeps = {}): Promise<ShareOutcome> => {
   try {
-    return await shareImage(await (deps.render ?? renderCard)(content), { text: shareText(content), ...deps });
+    return await shareImage(await (deps.render ?? renderCard)(content), { text: shareText(content, deps.t), ...deps });
   } catch {
     return 'failed';
   }

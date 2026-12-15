@@ -1,4 +1,6 @@
 import type { DefinitionResult } from '../types/definitions';
+import type { Translate } from '../types/i18n';
+import { defaultTranslate } from './i18n';
 
 /** How many missed words get a definition on the results screen (each one may be an online lookup). */
 export const MISSED_LIMIT = 8;
@@ -28,8 +30,8 @@ export const shortDefinition = (result: DefinitionResult, maxLength = MAX_DEFINI
 };
 
 /** What the missed-words list shows next to a word while its definition loads, once it is there, or when it isn't. */
-export const definitionLine = (result: DefinitionResult | undefined): string => {
-  if (result === undefined) return 'Loading…';
-  if (result.status === 'unavailable') return "Couldn't load the definition";
-  return shortDefinition(result) ?? 'No definition found';
+export const definitionLine = (result: DefinitionResult | undefined, t: Translate = defaultTranslate): string => {
+  if (result === undefined) return t('definition.loading');
+  if (result.status === 'unavailable') return t('definition.unavailable');
+  return shortDefinition(result) ?? t('definition.missing');
 };
