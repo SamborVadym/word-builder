@@ -213,3 +213,28 @@ describe('App end game', () => {
     expect(localStorage.getItem('word-builder:stats')).toBeNull();
   });
 });
+
+describe('App saved words', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('saves a missed word, shows it in My words and keeps the results behind it', async () => {
+    sessionStorage.clear();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    jest.useFakeTimers({ doNotFake: ['setTimeout', 'queueMicrotask', 'nextTick'] });
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    act(() => jest.advanceTimersByTime(180_000));
+    await waitFor(() => expect(screen.getByText("Time's up!")).toBeInTheDocument());
+
+    const missed = within(await screen.findByRole('list', { name: 'Missed words' }));
+    const word = missed.getAllByRole('listitem')[0]?.querySelector('strong')?.textContent as string;
+    await user.click(missed.getByRole('button', { name: `Save ${word}` }));
+    expect(screen.getByTestId('saved-count')).toHaveTextContent('1');
+
+    await user.click(screen.getByRole('button', { name: 'My words' }));
+    expect(screen.getByRole('list', { name: 'Saved words' })).toHaveTextContent(word);
+    await user.click(screen.getByRole('button', { name: 'Back to the game' }));
+    expect(screen.getByText("Time's up!")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Unsave ${word}` })).toBeInTheDocument();
+  });
+});

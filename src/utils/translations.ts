@@ -25,3 +25,6 @@ export const fetchHelp = async (
   }
   return definition(word);
 };
+
+/** For revising saved words: the translation whatever the English level, the definition when there is none. */
+export const fetchTranslationFirst = (word: string): Promise<DefinitionResult> => fetchHelp(word, 'beginner');
