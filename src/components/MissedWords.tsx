@@ -1,10 +1,11 @@
+import { useHelp } from '../hooks/useLearner';
 import { useMissedDefinitions } from '../hooks/useMissedDefinitions';
 import { definitionLine } from '../utils/missed';
 
 type Props = { words: readonly string[]; more: number };
 
 export const MissedWords = ({ words, more }: Props) => {
-  const definitions = useMissedDefinitions(words);
+  const definitions = useMissedDefinitions(words, useHelp());
   if (words.length === 0) return null;
   return (
     <section aria-labelledby="missed-heading" className="w-full max-w-md text-left">

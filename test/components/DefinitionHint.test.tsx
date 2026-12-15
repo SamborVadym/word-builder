@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { LearnerContext } from '../../src/hooks/useLearner';
 import { AllWordsList } from '../../src/components/AllWordsList';
 import { DefinitionHint } from '../../src/components/DefinitionHint';
 import { GameScreen } from '../../src/components/GameScreen';
@@ -131,5 +132,18 @@ describe('where the definition hint appears', () => {
   it('can be drawn larger for the big word', () => {
     render(<DefinitionHint word="teacher" large />);
     expect(screen.getByRole('button', { name: 'Definition of teacher' })).toHaveClass('h-7', 'w-7');
+  });
+});
+
+describe('DefinitionHint for a low level', () => {
+  it('shows the Ukrainian translation and says so', async () => {
+    const user = userEvent.setup();
+    render(
+      <LearnerContext value="beginner">
+        <DefinitionHint word="kitchen" />
+      </LearnerContext>,
+    );
+    await user.hover(screen.getByRole('button', { name: 'Translation of kitchen' }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('кухня');
   });
 });

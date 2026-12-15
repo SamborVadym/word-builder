@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SettingsButton } from '../../src/components/SettingsButton';
+import { LEVELS } from '../../src/utils/learner';
 import { SettingsScreen } from '../../src/components/SettingsScreen';
 
 describe('SettingsButton', () => {
@@ -29,7 +30,7 @@ describe('SettingsButton', () => {
 });
 
 describe('SettingsScreen', () => {
-  const settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3, animations: true, sound: false } as const;
+  const settings = { theme: 'dark', durationMinutes: 3, minWordLength: 3, animations: true, sound: false, level: 'intermediate' } as const;
 
   it('shows the current values', () => {
     render(<SettingsScreen settings={settings} onChange={jest.fn()} onBack={jest.fn()} />);
@@ -43,7 +44,9 @@ describe('SettingsScreen', () => {
       '3 letters',
       '4 letters',
       '5 letters',
+      ...LEVELS.map(({ label }) => label),
     ]);
+    expect(screen.getByRole('combobox', { name: /English level/ })).toHaveValue('intermediate');
   });
 
   it('reports a theme and a duration change, and going back', async () => {
@@ -57,6 +60,8 @@ describe('SettingsScreen', () => {
     expect(onChange).toHaveBeenCalledWith({ durationMinutes: 5 });
     await user.selectOptions(screen.getByRole('combobox', { name: 'Minimum word length' }), '4');
     expect(onChange).toHaveBeenCalledWith({ minWordLength: 4 });
+    await user.selectOptions(screen.getByRole('combobox', { name: /English level/ }), 'beginner');
+    expect(onChange).toHaveBeenCalledWith({ level: 'beginner' });
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
     expect(onBack).toHaveBeenCalled();
   });
