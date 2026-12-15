@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { App } from '../src/App';
 import { BIG_WORDS } from '../src/data/words';
 
+// The interface defaults to Ukrainian; these tests read it in English.
+beforeEach(() => localStorage.setItem('word-builder:settings', JSON.stringify({ language: 'en' })));
+
 describe('App', () => {
   afterEach(() => jest.useRealTimers());
 
@@ -114,6 +117,7 @@ describe('App settings', () => {
       animations: false,
       sound: true,
       level: 'intermediate',
+      language: 'en',
     });
 
     await user.click(screen.getByRole('button', { name: 'Back to the game' }));
@@ -242,11 +246,48 @@ describe('App saved words', () => {
 describe('App translation note', () => {
   it('shows the translation of an accepted word at a low level only', async () => {
     jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
-    localStorage.setItem('word-builder:settings', JSON.stringify({ level: 'beginner' }));
+    localStorage.setItem('word-builder:settings', JSON.stringify({ level: 'beginner', language: 'en' }));
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('button', { name: 'Start' }));
     await user.type(screen.getByRole('textbox', { name: 'Your word' }), 'rare{Enter}');
     expect(await screen.findByText(/рідкісний/)).toBeInTheDocument();
+  });
+});
+
+describe('App in Ukrainian', () => {
+  it('is Ukrainian by default and switches to English in the settings', async () => {
+    localStorage.clear();
+    const user = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Старт' })).toBeInTheDocument();
+    expect(screen.getByText(/за 3 хвилини\./)).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('uk');
+
+    await user.click(screen.getByRole('button', { name: 'Налаштування' }));
+    expect(screen.getByRole('heading', { name: 'Налаштування' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Мова інтерфейсу' }), 'en');
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+    await user.click(screen.getByRole('button', { name: 'Back to the game' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('word-builder:settings') as string)).toMatchObject({ language: 'en' });
+  });
+
+  it('shows the Ukrainian messages during a round', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
+    localStorage.clear();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Старт' }));
+    const input = screen.getByRole('textbox', { name: 'Твоє слово' });
+    await user.type(input, 'ab{Enter}');
+    expect(screen.getByRole('alert')).toHaveTextContent('Слово має бути не коротшим ніж 3 літери');
+    await user.type(input, 'rare{Enter}');
+    expect(screen.getByRole('list', { name: 'Знайдені слова' })).toHaveTextContent('rare');
+    await user.click(screen.getByRole('button', { name: 'Завершити гру' }));
+    await user.click(screen.getByRole('button', { name: 'Так, вийти' }));
+    expect(screen.getByRole('heading', { name: 'Раунд завершено!' })).toBeInTheDocument();
+    expect(screen.getByText(/слово знайдено з \d+ можливих/)).toBeInTheDocument();
   });
 });

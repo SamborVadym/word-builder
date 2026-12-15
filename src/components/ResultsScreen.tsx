@@ -12,6 +12,7 @@ import { ShareControls } from './ShareControls';
 import { StatsPanel } from './StatsPanel';
 import { MissedWords } from './MissedWords';
 import { WordList } from './WordList';
+import { useI18n } from '../hooks/useI18n';
 
 type Props = {
   bigWord: string;
@@ -42,6 +43,7 @@ export const ResultsScreen = ({
   onToggleShowAll,
   onPlayAgain,
 }: Props) => {
+  const { t } = useI18n();
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
   // Leaving at once with nothing found is not worth sharing.
   const canShare = !(endedEarly && words.length === 0);
@@ -51,41 +53,40 @@ export const ResultsScreen = ({
   const revealAnswers = !endedEarly;
   return (
     <section className="flex flex-col items-center gap-6 text-center">
-      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-slate-100 outline-none">{endedEarly ? 'Round over!' : "Time's up!"}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-slate-100 outline-none">{endedEarly ? t('results.roundOver') : t('results.timesUp')}</h2>
       {daily !== null && (
         <p className="font-semibold text-amber-400" data-testid="daily-streak">
-          Daily word done! Streak: {daily.streak} {daily.streak === 1 ? 'day' : 'days'}
+          {t('results.dailyDone', { count: daily.streak, days: t('unit.days', { count: daily.streak }) })}
         </p>
       )}
       <p className="text-slate-300">
-        Word: <strong className="text-amber-400 uppercase">{bigWord}</strong>
+        {t('results.word')} <strong className="text-amber-400 uppercase">{bigWord}</strong>
         <DefinitionHint word={bigWord} large />
       </p>
       <p className="text-5xl font-bold text-emerald-400" data-testid="score">
         {words.length}
       </p>
       <p className="text-slate-300">
-        {words.length === 1 ? 'word found' : 'words found'} of {totalWords(possible, words)} possible
+        {t('results.foundOf', { count: words.length, total: totalWords(possible, words) })}
       </p>
       <p className="text-lg font-semibold text-amber-400" data-testid="encouragement">
-        {encouragement(words.length, totalWords(possible, words), best?.isNewBest ?? false)}
+        {encouragement(words.length, totalWords(possible, words), best?.isNewBest ?? false, t)}
       </p>
       {best !== null && (
         <p className={best.isNewBest ? 'font-semibold text-emerald-400' : 'text-slate-400'} data-testid="best">
-          {best.isNewBest ? 'New best for this word! ' : ''}Best for this word: {best.current.words[bigWord] ?? 0} · Best overall:{' '}
-          {best.current.overall}
+          {best.isNewBest ? `${t('results.newBest')} ` : ''}{t('results.best', { word: best.current.words[bigWord] ?? 0, overall: best.current.overall })}
         </p>
       )}
       {stats && <StatsPanel stats={stats} />}
       {longest !== null && (
         <p className="text-slate-400">
-          Longest word: <strong className="text-slate-100">{longest}</strong>
+          {t('results.longest')} <strong className="text-slate-100">{longest}</strong>
         </p>
       )}
       {showAll && revealAnswers ? (
         <AllWordsList words={resultWords(possible, words)} />
       ) : (
-        <WordList words={sortForResults(words)} emptyText="You didn't find any words this time" />
+        <WordList words={sortForResults(words)} emptyText={t('results.none')} />
       )}
       <div className="flex flex-wrap justify-center gap-3">
         {revealAnswers && (
@@ -95,7 +96,7 @@ export const ResultsScreen = ({
             aria-pressed={showAll}
             className={`${buttonClass} btn-secondary`}
           >
-            {showAll ? 'Show only my words' : 'Show all words'}
+            {showAll ? t('results.showMine') : t('results.showAll')}
           </button>
         )}
         {canShare && (
@@ -105,7 +106,7 @@ export const ResultsScreen = ({
           />
         )}
         <button type="button" onClick={onPlayAgain} className={`${buttonClass} btn-primary`}>
-          Play again
+          {t('results.playAgain')}
         </button>
       </div>
       {revealAnswers && !showAll && <MissedWords words={missed.words} more={missed.more} />}

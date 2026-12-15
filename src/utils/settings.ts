@@ -1,4 +1,5 @@
 import type { Settings } from '../types/settings';
+import { DEFAULT_LANGUAGE, parseLanguage } from './i18n';
 import { DEFAULT_LEVEL, parseLevel } from './learner';
 import { persistentStorage } from './storage';
 
@@ -11,6 +12,7 @@ export const DEFAULT_SETTINGS: Settings = {
   animations: true,
   sound: true,
   level: DEFAULT_LEVEL,
+  language: DEFAULT_LANGUAGE,
 };
 
 const KEY = 'word-builder:settings';
@@ -25,7 +27,7 @@ export const parseSettings = (raw: unknown): Settings => {
     MIN_LENGTH_OPTIONS.find((option) => option === value['minWordLength']) ?? DEFAULT_SETTINGS.minWordLength;
   const animations = typeof value['animations'] === 'boolean' ? value['animations'] : DEFAULT_SETTINGS.animations;
   const sound = typeof value['sound'] === 'boolean' ? value['sound'] : DEFAULT_SETTINGS.sound;
-  return { theme, durationMinutes, minWordLength, animations, sound, level: parseLevel(value['level']) };
+  return { theme, durationMinutes, minWordLength, animations, sound, level: parseLevel(value['level']), language: parseLanguage(value['language']) };
 };
 
 export const loadSettings = (storage: Storage = persistentStorage()): Settings => {
@@ -50,6 +52,7 @@ const THEME_COLORS: Readonly<Record<Settings['theme'], string>> = { dark: '#0f17
 /** Puts the theme and animations switch on the page (as `data-*` on `<html>`, which the CSS reads). Safe to call before the first render. */
 export const applySettings = (settings: Settings, doc: Document = document): void => {
   doc.documentElement.dataset['theme'] = settings.theme;
+  doc.documentElement.lang = settings.language;
   // Lets CSS drop button movement when the Animations switch is off.
   doc.documentElement.dataset['animations'] = settings.animations ? 'on' : 'off';
   doc.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[settings.theme]);

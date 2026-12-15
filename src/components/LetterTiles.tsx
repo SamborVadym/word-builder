@@ -1,5 +1,6 @@
 import { keepInputFocus } from '../utils/focus';
 import { usedTiles } from '../utils/letters';
+import { useI18n } from '../hooks/useI18n';
 
 type Props = {
   bigWord: string;
@@ -16,9 +17,10 @@ const tileClass = (used: boolean) =>
   }`;
 
 export const LetterTiles = ({ bigWord, input, picked = [], onTap }: Props) => {
+  const { t } = useI18n();
   const used = usedTiles(bigWord, input, picked);
   return (
-    <ul aria-label={`Word: ${bigWord}`} className="flex flex-wrap justify-center gap-1 sm:gap-1.5">
+    <ul aria-label={t('game.bigWord', { word: bigWord })} className="flex flex-wrap justify-center gap-1 sm:gap-1.5">
       {[...bigWord].map((letter, index) => {
         const isUsed = used[index] === true;
         return (
@@ -26,7 +28,7 @@ export const LetterTiles = ({ bigWord, input, picked = [], onTap }: Props) => {
             {onTap ? (
               <button
                 type="button"
-                aria-label={`Letter ${letter.toUpperCase()}`}
+                aria-label={t('game.letter', { letter: letter.toUpperCase() })}
                 disabled={isUsed}
                 onClick={() => onTap(index)}
                 onMouseDown={keepInputFocus}

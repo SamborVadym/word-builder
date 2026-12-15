@@ -1,3 +1,4 @@
+import { translator } from '../../src/utils/i18n';
 import type { ValidationError } from '../../src/types/game';
 import { errorMessage, validateWord } from '../../src/utils/validation';
 
@@ -56,5 +57,14 @@ describe('errorMessage', () => {
     'inflected',
   ])('has a message for %s', (error) => {
     expect(errorMessage(error).length).toBeGreaterThan(0);
+  });
+});
+
+describe('messages in Ukrainian', () => {
+  it('are translated, with the minimum length in the right form', () => {
+    const t = translator('uk');
+    expect(errorMessage('too-short', 5, t)).toBe('Слово має бути не коротшим ніж 5 літер');
+    expect(errorMessage('too-short', 3, t)).toBe('Слово має бути не коротшим ніж 3 літери');
+    expect(errorMessage('duplicate', 3, t)).toBe('Це слово вже знайдено');
   });
 });

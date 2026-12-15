@@ -1,4 +1,5 @@
 import { definitionLine, missedWords, shortDefinition } from '../../src/utils/missed';
+import { translator } from '../../src/utils/i18n';
 
 const found = (text: string) => ({ status: 'found' as const, entries: [{ partOfSpeech: 'noun', text }] });
 
@@ -36,5 +37,14 @@ describe('definitionLine', () => {
     expect(definitionLine({ status: 'unavailable' })).toBe("Couldn't load the definition");
     expect(definitionLine({ status: 'missing' })).toBe('No definition found');
     expect(definitionLine(found('A drink.'))).toBe('A drink');
+  });
+});
+
+describe('definitionLine in Ukrainian', () => {
+  it('says what is going on in Ukrainian', () => {
+    const t = translator('uk');
+    expect(definitionLine(undefined, t)).toBe('Завантаження…');
+    expect(definitionLine({ status: 'unavailable' }, t)).toBe('Не вдалося завантажити визначення');
+    expect(definitionLine({ status: 'missing' }, t)).toBe('Визначення не знайдено');
   });
 });

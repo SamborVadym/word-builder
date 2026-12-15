@@ -1,8 +1,9 @@
 import type { CalendarDay } from '../types/daily';
+import { useI18n } from '../hooks/useI18n';
 
 type Props = { days: readonly CalendarDay[] };
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS = ['weekday.mon', 'weekday.tue', 'weekday.wed', 'weekday.thu', 'weekday.fri', 'weekday.sat', 'weekday.sun'] as const;
 
 const squareClass = ({ played, today, future }: CalendarDay): string => {
   const fill = played ? 'bg-amber-400' : future ? 'bg-transparent' : 'bg-slate-800';
@@ -11,16 +12,17 @@ const squareClass = ({ played, today, future }: CalendarDay): string => {
 
 /** The last few weeks, one square per day: amber when the daily word was played. */
 export const StreakCalendar = ({ days }: Props) => {
+  const { t } = useI18n();
   if (!days.some((day) => day.played)) return null;
   const weeks = days.length / 7;
   return (
     <table className="border-separate border-spacing-1.5">
-      <caption className="pb-1 text-sm text-slate-400">Daily word, last {weeks} weeks</caption>
+      <caption className="pb-1 text-sm text-slate-400">{t('calendar.caption', { count: weeks })}</caption>
       <thead>
         <tr>
-          {WEEKDAYS.map((name) => (
-            <th key={name} scope="col" abbr={name} className="text-xs font-normal text-slate-400">
-              {name[0]}
+          {WEEKDAYS.map((key) => (
+            <th key={key} scope="col" abbr={t(key)} className="text-xs font-normal text-slate-400">
+              {t(key)[0]}
             </th>
           ))}
         </tr>
@@ -32,7 +34,7 @@ export const StreakCalendar = ({ days }: Props) => {
               <td
                 key={day.date}
                 title={day.date}
-                aria-label={`${day.date}${day.played ? ', played' : ''}${day.today ? ', today' : ''}`}
+                aria-label={`${day.date}${day.played ? t('calendar.played') : ''}${day.today ? t('calendar.today') : ''}`}
                 data-played={day.played}
                 className="p-0"
               >
