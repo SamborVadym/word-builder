@@ -238,3 +238,15 @@ describe('App saved words', () => {
     expect(screen.getByRole('button', { name: `Unsave ${word}` })).toBeInTheDocument();
   });
 });
+
+describe('App translation note', () => {
+  it('shows the translation of an accepted word at a low level only', async () => {
+    jest.spyOn(Math, 'random').mockReturnValue((BIG_WORDS.indexOf('traveler') + 0.5) / BIG_WORDS.length);
+    localStorage.setItem('word-builder:settings', JSON.stringify({ level: 'beginner' }));
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: 'Start' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your word' }), 'rare{Enter}');
+    expect(await screen.findByText(/рідкісний/)).toBeInTheDocument();
+  });
+});

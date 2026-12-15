@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ChangeEvent, type FormEvent, type Ref } from 'react';
 import type { ValidationError } from '../types/game';
+import { useTranslationNote } from '../hooks/useTranslationNote';
 import { keepInputFocus } from '../utils/focus';
 import { errorMessage } from '../utils/validation';
 import { formatTime } from '../utils/time';
@@ -52,6 +53,7 @@ export const GameScreen = ({
   end,
 }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const note = useTranslationNote(words);
 
   useEffect(() => {
     // On a touch screen the keyboard would pop up and cover the tiles, so only focus where there is a real pointer.
@@ -131,7 +133,11 @@ export const GameScreen = ({
           {error === null ? '' : errorMessage(error, minLength)}
         </p>
         <output className="block min-h-6 text-slate-400">
-          {checking ? 'Checking online…' : ''}
+          {checking ? 'Checking online…' : note === null ? '' : (
+            <>
+              <strong className="text-slate-100">{note.word}</strong> — {note.text}
+            </>
+          )}
         </output>
       </form>
 
